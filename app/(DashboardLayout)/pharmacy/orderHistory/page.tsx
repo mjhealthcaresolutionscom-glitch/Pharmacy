@@ -1,0 +1,249 @@
+"use client";
+import { useState, useEffect, useCallback } from "react";
+import { Label } from "@/components/medinexus/label";
+import { Input } from "@/components/medinexus/input";
+import Table from "@/components/medinexus/Table";
+import Modal from "@/components/medinexus/Modal";
+import Userscards from "@/components/medinexus/pharmacy/cards/orderHistory";
+import { getTotalUseraccoringToType } from "@/services/Sum";
+import SortBy from "@/components/medinexus/SortBy";
+import { Ifilter } from "@/interface/IFilter";
+import Exportbtn from "@components/medinexus/Exportbtn";
+import { excelExport } from "@/services/Pharmacy";
+import { FaPlus } from "react-icons/fa";
+
+const PurchaseOrder = () => {
+  const [OrderToday, setOrderToday] = useState<number | string>(0);
+  const [Dispersed, setDispersed] = useState<number | string>(0);
+  const [AwaitingPickup, setAwaitingPickup] = useState<number | string>(0);
+  const [Canceled, setCanceled] = useState<number | string>(0);
+  // const [showModal, setShowModal] = useState(false);
+  const [query, setquery] = useState<Ifilter>({
+    search: null,
+    filters: null,
+    dateRange: { key: null, from: null, to: null },
+    sort: { key: null, order: null },
+  });
+
+  const handleShorting = useCallback((value: string) => {
+    setquery((filterValue) => ({
+      ...filterValue,
+      sort: { key: "id", order: value },
+    }));
+  }, []);
+
+  //toggel modal code
+  function openUserModal() {
+    setShowModal(true);
+  }
+
+  const handleExport = async () => {
+    const blob = await excelExport();
+    return blob;
+  };
+
+  useEffect(() => {
+    const { data: usercount } = getTotalUseraccoringToType();
+    setOrderToday(
+      usercount?.find(
+        (item: { title: string; count: number }) => item.title == "Order Today",
+      )?.total ?? 0,
+    );
+    setDispersed(
+      usercount?.find(
+        (item: { title: string; count: number }) => item.title == "Dispersed",
+      )?.total ?? 0,
+    );
+    setAwaitingPickup(
+      usercount?.find(
+        (item: { title: string; count: number }) =>
+          item.title == "Awaiting Pickup",
+      )?.total ?? 0,
+    );
+    setCanceled(
+      usercount?.find(
+        (item: { title: string; count: number }) => item.title == "Canceled",
+      )?.total ?? 0,
+    );
+  });
+
+  const data = [
+    {
+      Medicine: "Paracetamol 500mg",
+      Category: "Pain Relief",
+      Manufacturer: "GSK",
+      Unit_Price: "$5.50",
+      Stock: 120,
+      Status: "In Stock",
+      Expiry_Date: "Dec 2027",
+    },
+    {
+      Medicine: "Amoxicillin 500mg",
+      Category: "Antibiotic",
+      Manufacturer: "Pfizer",
+      Unit_Price: "$8.75",
+      Stock: 85,
+      Status: "In Stock",
+      Expiry_Date: "Aug 2027",
+    },
+    {
+      Medicine: "Ibuprofen 400mg",
+      Category: "Pain Relief",
+      Manufacturer: "Abbott",
+      Unit_Price: "$6.25",
+      Stock: 64,
+      Status: "In Stock",
+      Expiry_Date: "Mar 2028",
+    },
+    {
+      Medicine: "Cetirizine 10mg",
+      Category: "Antihistamine",
+      Manufacturer: "Novartis",
+      Unit_Price: "$4.20",
+      Stock: 45,
+      Status: "Low Stock",
+      Expiry_Date: "Jan 2027",
+    },
+    {
+      Medicine: "Omeprazole 20mg",
+      Category: "Gastrointestinal",
+      Manufacturer: "AstraZeneca",
+      Unit_Price: "$7.80",
+      Stock: 92,
+      Status: "In Stock",
+      Expiry_Date: "Oct 2027",
+    },
+    {
+      Medicine: "Azithromycin 500mg",
+      Category: "Antibiotic",
+      Manufacturer: "Pfizer",
+      Unit_Price: "$9.50",
+      Stock: 28,
+      Status: "Low Stock",
+      Expiry_Date: "Jun 2027",
+    },
+    {
+      Medicine: "Metformin 500mg",
+      Category: "Diabetes",
+      Manufacturer: "Merck",
+      Unit_Price: "$5.90",
+      Stock: 110,
+      Status: "In Stock",
+      Expiry_Date: "Nov 2028",
+    },
+    {
+      Medicine: "Losartan 50mg",
+      Category: "Blood Pressure",
+      Manufacturer: "Johnson & Johnson",
+      Unit_Price: "$8.40",
+      Stock: 72,
+      Status: "In Stock",
+      Expiry_Date: "Feb 2028",
+    },
+    {
+      Medicine: "Atorvastatin 20mg",
+      Category: "Cholesterol",
+      Manufacturer: "Pfizer",
+      Unit_Price: "$10.25",
+      Stock: 19,
+      Status: "Low Stock",
+      Expiry_Date: "May 2027",
+    },
+    {
+      Medicine: "Pantoprazole 40mg",
+      Category: "Gastrointestinal",
+      Manufacturer: "Sun Pharma",
+      Unit_Price: "$6.75",
+      Stock: 58,
+      Status: "In Stock",
+      Expiry_Date: "Sep 2028",
+    },
+    {
+      Medicine: "Aspirin 75mg",
+      Category: "Cardiovascular",
+      Manufacturer: "Bayer",
+      Unit_Price: "$3.50",
+      Stock: 135,
+      Status: "In Stock",
+      Expiry_Date: "Jul 2028",
+    },
+    {
+      Medicine: "Doxycycline 100mg",
+      Category: "Antibiotic",
+      Manufacturer: "Mylan",
+      Unit_Price: "$7.25",
+      Stock: 34,
+      Status: "Low Stock",
+      Expiry_Date: "Apr 2027",
+    },
+    {
+      Medicine: "Salbutamol 4mg",
+      Category: "Respiratory",
+      Manufacturer: "GlaxoSmithKline",
+      Unit_Price: "$5.85",
+      Stock: 67,
+      Status: "In Stock",
+      Expiry_Date: "Dec 2027",
+    },
+  ];
+
+  const [pharmacyData, setpharmacyData] = useState<[]>(data);
+
+  return (
+    <div className="flex flex-col space-y-5">
+      <div className="flex justify-between">
+        <h1>Medicines</h1>
+        <Exportbtn handleExport={handleExport} />
+      </div>
+
+      <Userscards
+        OrderToday={OrderToday}
+        Dispersed={Dispersed}
+        AwaitingPickup={AwaitingPickup}
+        Canceled={Canceled}
+      />
+
+      <div className="flex justify-around gap-333">
+        <SortBy handleShorting={handleShorting} />
+
+        <div className="inline-flex w-38 items-center gap-2 px-4 py-2 bg-[#14967f] text-white border border-[#14967f] shadow-sm hover:shadow-md transition cursor-pointer select-none" onClick={openUserModal}>
+          <FaPlus size={16} />
+          <span className="text-sm font-medium leading-none">Add Medicine</span>
+        </div>
+      </div>
+
+      {/* <Formmodal showmainFrom={showModal} hideModal={hideModal}/> */}
+
+      <Table
+        data={pharmacyData}
+        // showaction={false}
+        // columnRenderers={{
+        // action: (value, row) => {
+        // return (
+        // <div className="flex space-x-8">
+        //   <img
+        //     src={"/laboratory_icons/flask/chemical-experiment.png"}
+        //     className="w-8 cursor-pointer"
+        //   />
+        //   <img
+        //     src={"/laboratory_icons/flask/volumetric-flask.png"}
+        //     className="w-8 cursor-pointer"
+        //   />
+        // </div>
+        // );
+        // },
+        // }}
+        columns={[
+          { title: "Medicine" },
+          { title: "Category" },
+          { title: "Manufacturer" },
+          { title: "Unit Price" },
+          { title: "Stock" },
+          { title: "Status" },
+          { title: "Expiry Date" },
+        ]}
+      />
+    </div>
+  );
+};
+export default PurchaseOrder;

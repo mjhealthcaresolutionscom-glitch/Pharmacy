@@ -19,7 +19,15 @@
       }
     ],
     "paths": {
-      "@/*": ["./*"]
+      "@/*": [
+        "./app/*"
+      ],
+      "@interface/*": [
+        "./app/interface/*"
+      ],
+      "@components/*": [
+        "./app/components/*"
+      ],
     }
   },
   "include": [
