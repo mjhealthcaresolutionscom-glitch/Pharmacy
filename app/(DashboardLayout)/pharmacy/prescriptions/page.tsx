@@ -12,6 +12,10 @@ import { Ifilter } from "@/interface/IFilter";
 import Exportbtn from "@components/medinexus/Exportbtn";
 import { X } from "lucide-react";
 import { FaPlus } from "react-icons/fa";
+import { Controller } from "react-hook-form";
+import Cancelbtn from "@/components/medinexus/Cancelbtn";
+import CustomDatePicker from "@/components/medinexus/CustomDatePicker";
+import { useForm, SubmitHandler } from "react-hook-form";
 
 interface Iuse {
   medicine_name: string;
@@ -313,6 +317,9 @@ const prescription = () => {
   },
   ];
 
+  const { control, formState: { errors }, } = useForm<{ expiry: unknown}>({
+      defaultValues: { expiry: null},
+    });
   const [prescriptionData, setPrescriptionData] = useState<[]>(data);
 
   return (
@@ -330,138 +337,155 @@ const prescription = () => {
           TodayPrescription={TodayPrescription}
         />
 
-        <div className="flex justify-between">
-          <SortBy handleShorting={handleShorting} />
+        <div className="flex justify-between content-fit">
+        <SortBy handleShorting={handleShorting} />
 
-          <div className="inline-flex w-44 items-center gap-2 px-4 py-2 bg-[#14967f] text-white border border-[#14967f] shadow-sm hover:shadow-md transition cursor-pointer select-none" onClick={openUserModal}>
+        <div
+          className="inline-flex self-end w-44 items-center gap-2 px-4 py-3 rounded bg-[#2d71b4] text-white border border-[#14967f] shadow-sm hover:shadow-md transition hover:-translate-y-0.5 transition duration-200 hover:bg-[#24619a] cursor-pointer select-none"
+          onClick={openUserModal}
+        >
           <FaPlus size={16} />
-          <span className="text-sm font-medium leading-none">Add Prescriptions</span>
+          <span className="text-sm font-semibold leading-none">Add Prescription</span>
         </div>
-        </div>
+      </div>
 
         {/* modal code Start from here */}
-        <Modal
-          showModal={showModal}
-          className="w-[60rem] rounded-2xl overflow-hidden shadow-2xl mt-8"
-        >
-          {/* Header */}
-          <div className="bg-gradient-to-r from-[#14967f] to-[#12b886] px-6 py-4 flex justify-between">
-            <div>
-              <h2 className="text-white text-lg font-semibold tracking-wide">
-                Upload Prescription
-              </h2>
-              <p className="text-white/80 text-sm mt-1">
-                Fill in the details to add a new prescription
-              </p>
-            </div>
-            <div>
-              <X
-                className="text-white cursor-pointer"
-                onClick={() => setShowModal(false)}
-              />
-            </div>
+      <Modal
+        showModal={showModal}
+        className="w-[60rem] max-w-4xl rounded-2xl overflow-hidden shadow-2xl mt-8 border border-gray-200"
+      >
+        {/* Header */}
+        <div className="flex justify-between items-center px-6 py-5 bg-[#2d71b4]">
+          <div>
+            <h2 className="text-white/80 text-lg font-semibold">
+              Upload Medicine
+            </h2>
+            <p className="text-white/60 text-sm mt-1">
+              Fill in the details to add a new medicine
+            </p>
           </div>
-
-          {/* Form */}
-          <form className="bg-white p-4 grid grid-cols-2 gap-x-6 gap-y-3">
-            <div className="flex flex-col space-y-1">
-              <Label className="text-sm text-gray-700">Prescription Name</Label>
-              <Input
-                type="text"
-                className="h-9 border-gray-300 rounded-lg px-3 text-sm"
-              />
-            </div>
-
-            <div className="flex flex-col space-y-1">
-              <Label className="text-sm text-gray-700">Category</Label>
-              <select className="w-full h-9 border border-gray-300 rounded-lg px-3 text-sm text-gray-500 bg-white">
-                <option value="">Category</option>
-              </select>
-            </div>
-
-            <div className="flex flex-col space-y-1">
-              <Label className="text-sm text-gray-700">Manufacturer</Label>
-              <Input
-                type="text"
-                className="h-9 border-gray-300 rounded-lg px-3 text-sm"
-              />
-            </div>
-
-            <div className="flex flex-col space-y-1">
-              <Label className="text-sm text-gray-700">Unit Price</Label>
-              <div className="flex w-full">
-                <span className="h-9 flex items-center px-3 bg-gray-100 border-gray-300 rounded-l-lg text-sm text-gray-600">
-                  RS
-                </span>
-
-                <Input
-                  type="number"
-                  min="1"
-                  className="h-9 border-gray-300 text-sm px-3 w-full"
-                />
-              </div>
-            </div>
-
-            <div className="flex flex-col space-y-1">
-              <Label className="text-sm text-gray-700">Opening Stock</Label>
-              <Input
-                type="number"
-                min="1"
-                className="h-9 border-gray-300 rounded-lg px-3 text-sm"
-              />
-            </div>
-
-            <div className="flex flex-col space-y-1">
-              <Label className="text-sm text-gray-700">Reorder Level</Label>
-              <Input
-                type="number"
-                min="1"
-                className="h-9 border-gray-300 rounded-lg px-3 text-sm"
-              />
-            </div>
-
-            <div className="flex flex-col space-y-1">
-              <Label className="text-sm text-gray-700">Expiry Date</Label>
-              {/* <Controller
-              name="expiry"
-              control={control}
-              render={({ field }) => (
-                <CustomDatePicker
-                  value={field.value}
-                  onChange={field.onChange}
-                  error={errors.expiry?.message}
-                />
-              )}
-            /> */}
-            </div>
-            <div>{/* other input area */}</div>
-
-            <div className="flex flex-col space-y-1">
-              <Label className="text-sm text-gray-700">Description</Label>
-              <textarea
-                placeholder="Description"
-                className="w-230 h-16 border border-gray-300 rounded-lg px-3 py-2 text-sm"
-              />
-            </div>
-          </form>
-
-          <div className="flex justify-end gap-2 bg-white px-4 pb-4">
-            <button
-              type="submit"
-              className="px-4 py-1.5 rounded-lg bg-[#14967f] text-white text-sm font-medium hover:bg-[#12856f] shadow-md transition"
-            >
-              Add Prescription
-            </button>
-
-            <button
+          <div>
+            <X
+              className="text-white cursor-pointer h-7 w-7 hover:bg-[#24619a] transition duration-200"
               onClick={() => setShowModal(false)}
-              type="button"
-              className="px-4 py-1.5 rounded-lg border border-gray-300 text-gray-600 text-sm hover:bg-gray-100 transition"
-            >
-              Cancel
-            </button>
+            />
           </div>
-        </Modal>
+        </div>
+
+        {/* Form */}
+        <form className="bg-white px-6 py-6 grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-5 overflow-y-auto">
+          <div className="flex flex-col space-y-2">
+            <Label className="text-sm font-medium text-gray-700">
+              Medicine Name
+            </Label>
+            <Input
+              type="text"
+              className="h-10 w-full border border-gray-300 rounded-lg px-3 text-sm text-gray-800 shadow-sm outline-none transition duration-200"
+            />
+          </div>
+
+          <div className="flex flex-col space-y-2">
+            <Label className="text-sm font-medium text-gray-700">
+              Category
+            </Label>
+            <select className="w-full h-10 border border-gray-300 rounded-lg px-3 text-sm text-gray-700 bg-white shadow-sm outline-none transition duration-200">
+              <option value="">Category</option>
+            </select>
+          </div>
+
+          <div className="flex flex-col space-y-2">
+            <Label className="text-sm font-medium text-gray-700">
+              Manufacturer
+            </Label>
+            <Input
+              type="text"
+              className="h-10 w-full border border-gray-300 rounded-lg px-3 text-sm text-gray-800 shadow-sm outline-none transition duration-200"
+            />
+          </div>
+
+          <div className="flex flex-col space-y-2">
+            <Label className="text-sm font-medium text-gray-700">
+              Unit Price
+            </Label>
+            <div className="flex w-full">
+              <span className="h-10 flex items-center px-4 bg-gray-50 border border-r-0 border-gray-300 rounded-l-lg text-sm font-medium text-gray-600">
+                RS
+              </span>
+
+              <Input
+                type="number"
+                min="1"
+                className="h-10 border border-gray-300 rounded-r-lg text-sm px-3 w-full text-gray-800 shadow-sm outline-none transition duration-200"
+              />
+            </div>
+          </div>
+
+          <div className="flex flex-col space-y-1.5">
+            <Label className="text-sm font-medium text-gray-700">
+              Opening Stock
+            </Label>
+            <Input
+              type="number"
+              min="1"
+              className="h-10 w-full border border-gray-300 rounded-lg px-3 text-sm text-gray-800 shadow-sm outline-none transition duration-200"
+            />
+          </div>
+
+          <div className="flex flex-col space-y-1.5">
+            <Label className="text-sm font-medium text-gray-700">
+              Reorder Level
+            </Label>
+            <Input
+              type="number"
+              min="1"
+              className="h-10 w-full border border-gray-300 rounded-lg px-3 text-sm text-gray-800 shadow-sm outline-none transition duration-200"
+            />
+          </div>
+
+          <div className="flex flex-col space-y-1.5">
+            <Label className="text-sm font-medium text-gray-700">
+              Expiry Date
+            </Label>
+            <Controller name="expiry" control={control} render={({ field }) => (
+              <CustomDatePicker value={field.value} onChange={field.onChange} error={errors?.expiry}/>
+              )}
+            />
+
+        {/* <input type="date" className="h-10 w-full border border-gray-300 rounded-lg px-3 text-sm text-gray-800 shadow-sm outline-none transition duration-200"/> */}
+          </div>
+
+          <div>{/* other input area */}</div>
+
+          <div className="flex flex-col space-y-1.5 md:col-span-2">
+            <Label className="text-sm font-medium text-gray-700">
+              Description
+            </Label>
+            <textarea
+              placeholder="Description"
+              className="w-full min-h-24 border border-gray-300 rounded-lg px-3 py-2.5 text-sm text-gray-800 shadow-sm outline-none resize-y transition duration-200 placeholder:text-gray-400"
+            />
+          </div>
+        </form>
+
+        <div className="flex justify-end gap-2 bg-white px-4 pb-4">
+          <button
+            type="submit"
+            className="px-4 py-1.5 rounded-lg bg-[#2d71b4] text-white text-sm font-medium hover:bg-[#24619a] shadow-md transition"
+          >
+            Add Medicine
+          </button>
+
+          <button
+            onClick={() => setShowModal(false)}
+            type="button"
+            className="px-6 py-2.5 rounded-lg bg-gray-100 font-black hover:bg-gradient-to-r from-red-500 to-red-400 hover:text-white text-sm font-semibold shadow-md shadow-teal-600/20 hover:shadow-lg hover:shadow-teal-600/30 hover:-translate-y-0.5 transition-ease-out duration-300"
+          >
+            Cancel
+          </button>
+        </div>
+
+      </Modal>
+
 
         {/* <Formmodal showmainFrom={showModal} hideModal={hideModal}/> */}
 
