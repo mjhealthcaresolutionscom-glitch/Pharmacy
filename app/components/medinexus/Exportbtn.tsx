@@ -25,12 +25,13 @@ const Exportbtn = ({ handleExport }: { handleExport: any }) => {
     }
   };
   return (
-    <div className="relative inline-block" onClick={downloadReport}>
-      <button className="inline-flex items-center gap-2 text-white px-3 py-2 rounded border border-gray-300 shadow-sm hover:shadow-md transition bg-yellow-100">
+    <div className="relative inline-block " onClick={downloadReport}>
+      <button className="inline-flex items-center gap-2 text-white px-3 py-2 rounded border border-gray-300 shadow-sm hover:bg-yellow-300 hover:shadow-md transition bg-yellow-100">
         <i
           className="fa-solid fa-file-excel"
-          style={{ color: "rgb(24, 158, 86)" }}
-        ><PiMicrosoftExcelLogoFill size={20} /></i>
+          style={{ color: "rgb(39, 141, 209)" }}
+        >
+          <PiMicrosoftExcelLogoFill size={20} /></i>
       </button>
     </div>
   );

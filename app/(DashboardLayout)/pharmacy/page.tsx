@@ -32,7 +32,7 @@ export default function page() {
 
         <div className="grid grid-cols-2 gap-8">
           <div className="bg-white h-fitflex flex-col justify-center items-center">
-            <h1 className="bg-[#14967f] text-white p-2 w-full">
+            <h1 className="bg-[#24619a] text-white p-2 w-full">
               Medicine Sales Trend
             </h1>
 
@@ -42,7 +42,7 @@ export default function page() {
           </div>
 
           <div className="bg-white h-fitflex flex-col justify-center items-center">
-            <h1 className="bg-[#14967f] text-white p-2 w-full">
+            <h1 className="bg-[#24619a] text-white p-2 w-full">
               Stock by Category
             </h1>
 
@@ -56,7 +56,7 @@ export default function page() {
 
         <div className="grid grid-cols-6 gap-8">
           <div className="bg-white h-fitflex flex-col justify-center items-center col-span-4">
-            <h1 className="bg-[#14967f] text-white p-2 w-full">
+            <h1 className="bg-[#24619a] text-white p-2 w-full">
               Recent Prescriptions
             </h1>
             <div className="">
@@ -74,7 +74,7 @@ export default function page() {
           </div>
 
           <div className="bg-white h-fitflex flex-col justify-center items-center col-span-2">
-            <h1 className="bg-[#14967f] text-white p-2 w-full">Expiry Alert</h1>
+            <h1 className="bg-[#24619a] text-white p-2 w-full">Expiry Alert</h1>
 
             <div className="expiryAlerts flex flex-col space-y-4">
               {expiryAlertsdata.map((item, index) => (
@@ -103,7 +103,7 @@ export default function page() {
           </div>
 
           <div className="bg-white h-fitflex flex-col justify-center items-center col-span-6">
-            <h1 className="bg-[#14967f] text-white p-2 w-full">
+            <h1 className="bg-[#24619a] text-white p-2 w-full">
               {" "}
               Low Stock Medicines
             </h1>
@@ -127,7 +127,7 @@ export default function page() {
           </div>
 
           <div className="bg-white h-fitflex flex-col justify-center items-center col-span-3">
-            <h1 className="bg-[#14967f] text-white p-2 w-full">
+            <h1 className="bg-[#24619a] text-white p-2 w-full">
               {" "}
               Top Selling Medicines
             </h1>
@@ -186,7 +186,7 @@ export default function page() {
           </div>
 
           <div className="bg-white h-fitflex flex-col justify-center items-center col-span-3">
-            <h1 className="bg-[#14967f] text-white p-2 w-full">
+            <h1 className="bg-[#24619a] text-white p-2 w-full">
               {" "}
               Suppliers Overview
             </h1>

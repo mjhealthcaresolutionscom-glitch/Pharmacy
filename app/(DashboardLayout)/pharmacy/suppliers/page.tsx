@@ -128,9 +128,9 @@ const Supplier = () => {
             suppliers?.map((item: any, index: any) => (
               <div
                 key={index}
-                className="border-2 border-[#14967f] bg-white rounded-sm w-105 h-fit "
+                className="border-2 border-[#24619a] bg-white rounded-sm w-105 h-fit "
               >
-                <div className="flex justify-between space-x-4 py-1  bg-[#14967f] rounded">
+                <div className="flex justify-between space-x-4 py-1  bg-[#24619a] rounded">
                   <div className="flex  bg-amber-200   space-x-24 items-center px-4">
                     <div>
                       <img
@@ -171,22 +171,22 @@ const Supplier = () => {
                 </div>
 
                 {/* Card Label Buttons */}
-                <div className="text-gray-400 border-t-[2] border-[#14967f] px-4 flex justify-around">
+                <div className="text-gray-400 border-t-[2] border-[#24619a] px-4 flex justify-around">
                   <div
                     className="text-sm cursor-pointer hover:text-black mt-3"
                     onClick={openItemsModal}
                   >
-                    <BiSolidPurchaseTag className="h-7 w-7 text-yellow-500 " />
+                    <BiSolidPurchaseTag className="h-7 w-7 text-blue-400 " />
                   </div>
                   <button
-                    className="text-sm cursor-pointer hover:text-yellow-600 text-green-600 mt-2"
+                    className="text-sm cursor-pointer hover:text-[#24619a] text-blue-500 mt-2"
                     onClick={openRecentModal}
                   >
                     <MdHistoryToggleOff className="h-7 w-7" />
                   </button>
                   <div className=" text-sm ">
                     <button
-                      className="font-semibold  hover:text-black px-3 mt-3 "
+                      className="font-semibold hover:text-blue-600 px-3 mt-3 "
                       onClick={openViewModal}
                     >
                       <AiFillEye className="w-7 h-7 " />
@@ -209,7 +209,7 @@ const Supplier = () => {
         className="w-[50rem] h-auto rounded-2xl overflow-hidden shadow-2xl mt-8 px-5 !bg-white"
       >
         {/* Header */}
-        <div className="bg-gradient-to-r from-[#14967f] to-[#12b886] px-6 py-4 flex w-200 relative right-5 justify-around gap-130">
+        <div className="bg-[#24619a] px-6 py-4 flex w-200 relative right-5 justify-around gap-130">
           <div>
             <p className="text-white/80 font-bold text-lg">
               Suppler Information
@@ -348,7 +348,7 @@ const Supplier = () => {
         className="w-[50rem] h-auto rounded-2xl overflow-hidden shadow-2xl mt-8 px-5 !bg-white"
       >
         {/* Header */}
-        <div className="bg-gradient-to-r from-[#14967f] to-[#12b886] px-6 py-4 flex w-200 relative right-5 justify-around gap-130">
+        <div className="bg-[#24619a] px-6 py-4 flex w-200 relative right-5 justify-around gap-130">
           <div>
             <p className="text-white/80 font-bold text-lg">Recent Purchased</p>
           </div>
@@ -470,7 +470,7 @@ const Supplier = () => {
         className="w-[60rem] h-auto rounded-2xl overflow-hidden shadow-2xl mt-8 px-5 !bg-white"
       >
         {/* Header */}
-        <div className="bg-gradient-to-r from-[#14967f] to-[#12b886] px-6 py-4 flex w-300 relative right-5 justify-around">
+        <div className="bg-[#24619a] px-6 py-4 flex w-300 relative right-5 justify-around">
           <div>
             <p className="text-white/80 font-bold text-lg relative right-60">
               Items to Purchase
@@ -862,7 +862,7 @@ const Supplier = () => {
         <div className="flex justify-end gap-5 mb-0 bg-white px-10 py-5 -mx-5">
           <button
             type="button"
-            className="px-4 py-2 rounded-lg border border-blue-300 bg-emerald-500 text-white hover:bg-green-600 transition"
+            className="px-4 py-2 rounded-lg border border-blue-300 bg-[#24617b] text-white hover:bg-[#24619a] transition"
           >
             Create New Order
           </button>

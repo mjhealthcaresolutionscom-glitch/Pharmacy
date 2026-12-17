@@ -11,7 +11,7 @@ const Stockadjust = ({TotalStockValue,TotalSkus,Lowstock,OutofStock}:{TotalStock
       <div className=" rounded-md p-8 shadow bg-white flex  justify-between ">
         <div className="flex flex-col">
           <span className="font-semibold text-bs">Total Stock Value</span>
-          <span className="font-bold text-xl text-[#14967f] ">{TotalStockValue}</span>
+          <span className="font-bold text-xl text-[#24619a] ">{TotalStockValue}</span>
         </div>
         <div className=" h-14 w-14">
           <CiWallet className="text-green-500 text-3xl mt-2" />
@@ -21,7 +21,7 @@ const Stockadjust = ({TotalStockValue,TotalSkus,Lowstock,OutofStock}:{TotalStock
       <div className=" rounded-md p-8 shadow bg-white flex  justify-between ">
         <div className="flex flex-col">
           <span className="font-semibold text-bs">Total Skus</span>
-          <span className="font-bold text-xl text-[#14967f] ">{TotalSkus}</span>
+          <span className="font-bold text-xl text-[#24619a] ">{TotalSkus}</span>
         </div>
         <div className=" h-14 w-14">
           <BsBoxes className="text-blue-500 text-3xl mt-2" />
@@ -33,7 +33,7 @@ const Stockadjust = ({TotalStockValue,TotalSkus,Lowstock,OutofStock}:{TotalStock
 
         <div className="flex flex-col">
           <span className="font-semibold text-bs">Low Stock</span>
-          <span className="font-bold text-xl text-[#14967f] ">{Lowstock}</span>
+          <span className="font-bold text-xl text-[#24619a] ">{Lowstock}</span>
         </div>
         <div className=" h-14 w-14">
           <LuPackageMinus className="text-yellow-500 text-3xl mt-2" />
@@ -44,7 +44,7 @@ const Stockadjust = ({TotalStockValue,TotalSkus,Lowstock,OutofStock}:{TotalStock
       <div className=" rounded-md p-8 shadow bg-white flex  justify-between ">
          <div className="flex flex-col">
           <span className="font-semibold text-bs">Out of Stock</span>
-          <span className="font-bold text-xl text-[#14967f] ">{OutofStock}</span>
+          <span className="font-bold text-xl text-[#24619a] ">{OutofStock}</span>
         </div>
         <div className=" h-14 w-14">
           <LuPackageX className="text-red-500 text-3xl mt-2" />
