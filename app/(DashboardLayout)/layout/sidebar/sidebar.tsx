@@ -196,11 +196,11 @@ const Sidebar = ({
                     {item.name}
                   </span>
 
-                  {item.disabled && (
+                  {/* {item.disabled && (
                     <span className="text-[10px] bg-white/40 px-2 py-0.5 rounded-full shrink-0">
                       Soon
                     </span>
-                  )}
+                  )} */}
                 </div>
               )}
             </Link>

@@ -1,10 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { Button } from "@components/dashboard/button";
-import { Input } from "@components/dashboard/input";
-import { Checkbox } from "@components/dashboard/checkbox";
-import { Label } from "@components/dashboard/label";
+import { Button } from "@/components/medinexus/button";
+import { Input } from "@/components/medinexus/input";
+import { Checkbox } from "@/components/medinexus/checkbox";
+import { Label } from "@/components/medinexus/label";
 import { login } from "@/services/Auth";
 
 import { useRouter } from "next/navigation";

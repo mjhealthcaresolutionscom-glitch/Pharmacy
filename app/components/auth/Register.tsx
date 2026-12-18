@@ -3,8 +3,8 @@
 import "slick-carousel/slick/slick.css";
 import "slick-carousel/slick/slick-theme.css";
 import Slider from "react-slick";
-import { Label } from '@components/dashboard/label';
-import { Input } from '@components/dashboard/input';
+import { Label } from '@/components/medinexus/label';
+import { Input } from '@/components/medinexus/input';
 import { useEffect, useState } from "react";
 // import { hoshpitalOnBoarding } from "../../services/Auth";
 // import { getAllCountries } from "@services/Config";
@@ -132,27 +132,55 @@ export const Register = () => {
           </div>
 
           <form className="space-y-10" onSubmit={handleSubmit(onSubmit)}>
+            
             {/* BASIC INFO */}
             <Section title="Account Credentials" icon="/hrm_image/user-authentication.png">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <Field label="Hoshpital Name" placeholder="Green Valley Hospital" name="name" register={register}  errors={errors} />
-                <Field label="Email" type="email" placeholder="example@email.com" name="email" register={register}   errors={errors}/>
-                <Field label="Password" type="password" placeholder="••••••••" name="password" register={register}   errors={errors}/>
-                <Field label="Confirm Password" type="password" placeholder="••••••••" name="confirm_password" register={register}   errors={errors}/>
+                <Field label="Hoshpital Name" placeholder="Green Valley Hospital" name="name" register={register} errors={errors} />
+                <Field label="Legal Name" placeholder="Green Valley Pvt. Ltd" name="legal_name" register={register} errors={errors} />
+                <Field label="Trade Name" placeholder="Green Valley" name="trade_name" register={register} errors={errors} />
+                <Field label="Email" type="email" placeholder="example@email.com" name="email" register={register} errors={errors}/>
+                <Field label="Password" type="password" placeholder="••••••••" name="password" register={register} errors={errors}/>
+                <Field label="Confirm Password" type="password" placeholder="••••••••" name="confirm_password" register={register} errors={errors}/>
               </div>
             </Section>
 
             {/* ORGANIZATION */}
             <Section title="Organization Details" icon="/hrm_image/pin.png">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <Field label="Registration Number" placeholder="REG-000000" name="registration_number" register={register}  errors={errors} />
-                <Field label="Tax ID" placeholder="TAX-000000" name="tax_id" register={register}   errors={errors}/>
-                <Field label="Website" placeholder="https://example.com" name="website" register={register}  errors={errors}/>
-                <Field label="Emergency Contact" placeholder="+1 000 000 0000" name="emergency_contact" register={register}  errors={errors} />
-                <Field label="Established Date" type="date" name="established_date" register={register}   errors={errors}/>
-                <Field label="Total Beds" type="number" placeholder="e.g. 200" name="total_beds" register={register} min={2}  errors={errors}/>
+                <Field label="Registration Number" placeholder="REG-000000" name="registration_number" register={register} errors={errors} />
+                <Field label="Company Registration Number" placeholder="REG-000000" name="company_reg_number" register={register} errors={errors} />
+                <Field label="Registration Date" type="date" name="registration_date" register={register} errors={errors}/>
+                <Field label="Tax ID Type" placeholder="e.g. PAN" name="tax_id_type" register={register} errors={errors}/>
+                <Field label="Tax ID" placeholder="TAX-000000" name="tax_id" register={register} errors={errors}/>
+                <Field label="Website" placeholder="https://example.com" name="website" register={register} errors={errors}/>
+                <Field label="Emergency Contact" placeholder="+1 000 000 0000" name="emergency_contact" register={register} errors={errors} />
+
+                <div className="flex flex-col gap-1.5">
+                  <Label className="text-xs font-medium text-gray-500 uppercase tracking-wide">
+                    Business Type
+                  </Label>
+                  <select
+                    {...register("business_type")} className="h-10 text-sm bg-white text-black border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-400 focus:border-transparent"
+                    defaultValue=""
+                  >
+                    <option value="" disabled>
+                      Select Business
+                    </option>
+
+                    {/* {countries?.map((country:any, index:any) => (
+                      <option className="text-black" key={country.code} value={country.number}>
+                        {country.title}
+                      </option>
+                    ))} */}
+                  </select>
+                </div>
+
+                <Field label="Business Phone" type="tel" placeholder="+977 9800000000" name="business_phone" register={register} errors={errors}/>
+                <Field label="Established Date" type="date" name="established_date" register={register} errors={errors}/>
+
                 <div className="sm:col-span-2">
-                  <Field label="Logo" type="file" name="logo" register={register}  errors={errors}/>
+                  <Field label="Logo" type="file" name="logo" register={register} errors={errors}/>
                 </div>
               </div>
             </Section>
@@ -161,13 +189,45 @@ export const Register = () => {
             <Section title="Address" icon="/hrm_image/location.png">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="sm:col-span-2">
-                  <Field label="Address Line 1" placeholder="Street address" name="address_line1" register={register}  errors={errors}/>
+                  <Field label="Address Line 1" placeholder="Street address" name="address_line1" register={register} errors={errors}/>
                 </div>
+
                 <div className="sm:col-span-2">
-                  <Field label="Address Line 2" placeholder="Suite, building, etc. (optional)" name="address_line2" register={register}  errors={errors}/>
+                  <Field label="Address Line 2" placeholder="Suite, building, etc. (optional)" name="address_line2" register={register} errors={errors}/>
                 </div>
-                <Field label="City" placeholder="City" name="city" register={register}  errors={errors}/>
-                <Field label="State / Province" placeholder="State" name="state" register={register}  errors={errors}/>
+
+                <div className="sm:col-span-2">
+                  <Field label="Registration Address Line" placeholder="Street address" name="reg_address_line" register={register} errors={errors}/>
+                </div>
+
+                <Field label="Registration City" placeholder="Kathmandu" name="reg_city" register={register} errors={errors}/>
+                <Field label="Registration District" placeholder="Kathmandu" name="reg_district" register={register} errors={errors}/>
+                <Field label="Registration Ward" placeholder="32" name="reg_ward" register={register} errors={errors}/>
+                <Field label="Registration Postal Code" placeholder="000000" name="reg_postal_code" register={register} errors={errors}/>
+
+                <div className="flex flex-col gap-1.5">
+                  <Label className="text-xs font-medium text-gray-500 uppercase tracking-wide">
+                    Registration Province / State
+                  </Label>
+                  <select
+                    {...register("reg_province_state")} className="h-10 text-sm bg-white text-black border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-400 focus:border-transparent"
+                    defaultValue=""
+                  >
+                    <option value="" disabled>
+                      Select Province
+                    </option>
+
+                    {/* {countries?.map((country:any, index:any) => (
+                      <option className="text-black" key={country.code} value={country.number}>
+                        {country.title}
+                      </option>
+                    ))} */}
+                  </select>
+                </div>
+
+                <Field label="City" placeholder="City" name="city" register={register} errors={errors}/>
+                <Field label="State / Province" placeholder="State" name="state" register={register} errors={errors}/>
+
                 <div className="flex flex-col gap-1.5">
                   <Label className="text-xs font-medium text-gray-500 uppercase tracking-wide">
                     Country
@@ -176,7 +236,6 @@ export const Register = () => {
                     {...register("countryName")} className="h-10 text-sm bg-white text-black border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-400 focus:border-transparent"
                     defaultValue=""
                     //  errors={errors}
-
                   >
                     <option value="" disabled>
                       Select Country
@@ -189,7 +248,47 @@ export const Register = () => {
                     ))} */}
                   </select>
                 </div>
+
                 <Field label="Postal Code" placeholder="000000" name="postal_code" register={register} />
+
+                <div className="sm:col-span-2 mt-4">
+                  <label className="flex items-center gap-2 text-sm font-medium text-gray-600">
+                    <input type="checkbox" {...register("op_same_as_reg")} className="h-4 w-4"/>
+                    Operating Address Same as Registration Address
+                  </label>
+                </div>
+
+                <div className="sm:col-span-2">
+                  <Field label="Operation Address Line" placeholder="Street address" name="op_address_line" register={register} errors={errors}/>
+                </div>
+
+                <Field label="Operation City" placeholder="Kathmandu" name="op_city" register={register} errors={errors}/>
+                <Field label="Operation District" placeholder="Kathmandu" name="op_district" register={register} errors={errors}/>
+                <Field label="Operation Ward" placeholder="32" name="op_ward" register={register} errors={errors}/>
+                <Field label="Operation Postal Code" placeholder="000000" name="op_postal_code" register={register} errors={errors}/>
+
+                <div className="flex flex-col gap-1.5">
+                  <Label className="text-xs font-medium text-gray-500 uppercase tracking-wide">
+                    Operation Province / State
+                  </Label>
+                  <select
+                    {...register("op_province_state")} className="h-10 text-sm bg-white text-black border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-400 focus:border-transparent"
+                    defaultValue=""
+                  >
+                    <option value="" disabled>
+                      Select Province
+                    </option>
+
+                    {/* {countries?.map((country:any, index:any) => (
+                      <option className="text-black" key={country.code} value={country.number}>
+                        {country.title}
+                      </option>
+                    ))} */}
+                  </select>
+                </div>
+
+                <Field label="GPS Latitude" placeholder="27.324234" name="gps_latitude" register={register} errors={errors}/>
+                <Field label="GPS Longitude" placeholder="85.324242" name="gps_longitude" register={register} errors={errors}/>
               </div>
             </Section>
 
