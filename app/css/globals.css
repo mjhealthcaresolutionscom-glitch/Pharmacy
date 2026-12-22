@@ -1,19 +1,16 @@
-@import 'tailwindcss';
- @import './app.css';
-@import './layouts/container.css' layer(utilities);
-@import './layouts/sidebar.css' layer(utilities);
-@import './layouts/header.css' layer(utilities);
-@import './override/reboot.css' layer(utilities);
+@import "tailwindcss";
+@import "./app.css";
+@import "./layouts/container.css" layer(utilities);
+@import "./layouts/sidebar.css" layer(utilities);
+@import "./layouts/header.css" layer(utilities);
+@import "./override/reboot.css" layer(utilities);
 /* @import '../sass//styles.scss' layer(utilities); */
 /* @import "tw-animate-css"; */
-
 
 html,
 main {
   scroll-behavior: smooth;
 }
-
-
 
 @theme inline {
   --radius-sm: calc(var(--radius) - 4px);
@@ -56,7 +53,7 @@ main {
   --color-cyan-500: var(--primary);
   --color-cyan-600: var(--primary);
   --color-cyan-700: var(--primary);
-  
+
   --color-info: var(--info);
   --color-success: var(--success);
   --color-warning: var(--warning);
@@ -135,7 +132,7 @@ main {
   --success-emphasis: color-mix(in oklab, var(--success) 80%, black);
   --warning-emphasis: color-mix(in oklab, var(--warning) 80%, black);
   --error-emphasis: color-mix(in oklab, var(--error) 80%, black);
-  --info-emphasis: color-mix(in oklab, var(--info) 80%, black);  
+  --info-emphasis: color-mix(in oklab, var(--info) 80%, black);
 }
 
 .dark {
@@ -261,7 +258,6 @@ main {
     @apply text-sm overflow-x-hidden;
   }
 
-
   /*heading text color*/
   h1,
   h2,
@@ -284,10 +280,9 @@ main {
     @apply flex items-center gap-4 p-3;
   }
 
-  .sales-overview select{
+  .sales-overview select {
     @apply pr-9!;
   }
-
 }
 
 input[type="time"]::-webkit-calendar-picker-indicator {
@@ -327,4 +322,8 @@ input[type="time"] {
 .sidebar-scroll {
   scrollbar-width: thin;
   scrollbar-color: rgba(255, 255, 255, 0.18) transparent;
+}
+
+.react-form-wizard [role="tabpanel"]:focus {
+  outline: none !important;
 }
