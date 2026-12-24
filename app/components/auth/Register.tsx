@@ -33,7 +33,8 @@ import FormWizard, {
 // import "react-form-wizard-component/styles.css";
 import * as yup from "yup";
 import { isAbsolute } from "path";
-
+import DocumentUpload from "./imageupload";
+import RequiredField from "./requiredField";
 
 
 
@@ -73,7 +74,7 @@ export const Register = () => {
 
   const dispatch = useDispatch<AppDispatch>();
 
-  const { register, handleSubmit, formState: { errors }, } = useForm({ resolver: yupResolver(Registerschema), mode: "onChange"});
+  const { register, setValue, handleSubmit, formState: { errors }, } = useForm({ resolver: yupResolver(Registerschema), mode: "onChange"});
 
   // Cookie token authentication
   // const onSubmit: SubmitHandler<Ionboarding> = async (data) => {
@@ -100,7 +101,6 @@ export const Register = () => {
   const wizard = useRef<FormWizardMethods>(null);
   const set = (patch: Record<string, unknown>) =>
     wizard.current?.updateData(patch);
-
 
 
   const formInitialData = {
@@ -208,7 +208,7 @@ export const Register = () => {
                     {/* Legal Name */}
                     <div className="flex flex-col gap-2">
                       <Label className="text-[13px] font-semibold text-slate-700">
-                        Legal Name
+                        Legal Name <RequiredField />
                       </Label>
 
                       <div className="relative group">
@@ -223,7 +223,7 @@ export const Register = () => {
                     {/* Business Type */}
                     <div className="flex flex-col gap-2">
                       <Label htmlFor="business_type" className="text-[13px] font-semibold text-slate-700">
-                        Business Type
+                        Business Type <RequiredField />
                       </Label>
 
                       <div className="relative group">
@@ -241,7 +241,7 @@ export const Register = () => {
                     {/* Trade Name */}
                     <div className="flex flex-col gap-2">
                       <Label htmlFor="trade_name" className="text-[13px] font-semibold text-slate-700">
-                        Trade Name
+                        Trade Name <RequiredField />
                       </Label>
 
                       <div className="relative group">
@@ -255,7 +255,7 @@ export const Register = () => {
                     {/* Email */}
                     <div className="flex flex-col gap-2">
                       <Label htmlFor="business_email" className="text-[13px] font-semibold text-slate-700">
-                        Business Email
+                        Business Email <RequiredField />
                       </Label>
 
                       <div className="relative group">
@@ -269,7 +269,7 @@ export const Register = () => {
                     <div className="flex flex-col gap-2 sm:col-span-2">
                       <div className="flex items-center justify-between gap-2">
                         <Label htmlFor="website" className="text-[13px] font-semibold text-slate-700">
-                          Organization Website
+                          Organization Website <RequiredField />
                         </Label>
                       </div>
 
@@ -277,24 +277,6 @@ export const Register = () => {
                         <Input id="website" type="url" value={String(data.website ?? "")} onChange={(e) => set({ website: e.target.value })} placeholder="https://www.yourorganization.com"
                           className="h-10 text-sm border-slate-200 bg-slate-100/20 rounded-sm text-gray-900 shadow-sm placeholder:!text-gray-400 transition-all hover:border-slate-300 hover:bg-white focus:bg-white focus:!border-green-500 focus-visible:!ring-4 focus:!ring-green-500/10"
                         />
-                      </div>
-                    </div>
-
-                  </div>
-
-                  {/* Bottom Information */}
-                  <div className="pt-5 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-                    <div className="flex items-center gap-2.5">
-                      {/* <div className="h-8 w-8 shrink-0 rounded-full bg-emerald-50 flex items-center justify-center">
-                            logo here
-                      </div> */}
-                      <div>
-                        <p className="text-xs font-semibold text-slate-700">
-                          Your information is secure
-                        </p>
-                        <p className="text-[11px] text-slate-400 mt-0.5">
-                          Your organization details are protected.
-                        </p>
                       </div>
                     </div>
                   </div>
@@ -348,7 +330,7 @@ export const Register = () => {
                     {/* Registration Number */}
                     <div className="flex flex-col gap-2">
                       <Label className="text-[13px] font-semibold text-slate-700">
-                        Registration Number
+                        Registration Number <RequiredField />
                       </Label>
 
                       <div className="relative group">
@@ -363,7 +345,7 @@ export const Register = () => {
                     {/* Registration Date */}
                     <div className="flex flex-col gap-2">
                       <Label htmlFor="registration_date" className="text-[13px] font-semibold text-slate-700">
-                        Registration Date
+                        Registration Date <RequiredField />
                       </Label>
 
                       <div className="relative group">
@@ -378,12 +360,10 @@ export const Register = () => {
                     {/* Tax ID Type */}
                     <div className="flex flex-col gap-2">
                       <Label htmlFor="tax_id_type" className="text-[13px] font-semibold text-slate-700">
-                        Tax ID Type
+                        Tax ID Type <RequiredField />
                       </Label>
 
                       <div className="relative group">
-                        {/* Logo here */}
-
                         <select id="tax_id_type" value={String(data.tax_id_type ?? "")} onChange={(e) => set({ tax_id_type: e.target.value })}
                           className="h-10 w-full pl-3 rounded-sm border border-slate-200 bg-slate-50/70 text-sm text-gray-900 shadow-sm transition-all hover:border-slate-300 hover:bg-white focus:bg-white focus:border-green-500 focus-visible:ring-4 focus:ring-green-500/10"
                         >
@@ -400,7 +380,7 @@ export const Register = () => {
                     {/* Tax ID */}
                     <div className="flex flex-col gap-2">
                       <Label htmlFor="tax_id" className="text-[13px] font-semibold text-slate-700">
-                        Tax ID
+                        Tax ID <RequiredField />
                       </Label>
 
                       <div className="relative group">
@@ -409,24 +389,6 @@ export const Register = () => {
                         <Input id="tax_id" value={String(data.tax_id ?? "")} onChange={(e) => set({ tax_id: e.target.value })} placeholder="601234567" 
                           className="h-10 text-sm border-slate-200 bg-slate-100/20 rounded-sm text-gray-900 shadow-sm placeholder:!text-gray-400 transition-all hover:border-slate-300 hover:bg-white focus:bg-white focus:!border-green-500 focus-visible:!ring-4 focus:!ring-green-500/10"
                         />
-                      </div>
-                    </div>
-
-                  </div>
-
-                 {/* Bottom Information */}
-                  <div className="pt-5 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-                    <div className="flex items-center gap-2.5">
-                      {/* <div className="h-8 w-8 shrink-0 rounded-full bg-emerald-50 flex items-center justify-center">
-                            logo here
-                      </div> */}
-                      <div>
-                        <p className="text-xs font-semibold text-slate-700">
-                          Your information is secure
-                        </p>
-                        <p className="text-[11px] text-slate-400 mt-0.5">
-                          Your organization details are protected.
-                        </p>
                       </div>
                     </div>
                   </div>
@@ -478,7 +440,7 @@ export const Register = () => {
                     {/* Address Line */}
                     <div className="flex flex-col gap-2">
                       <Label className="text-[13px] font-semibold text-slate-700">
-                        Address Line
+                        Address Line <RequiredField />
                       </Label>
 
                       <div className="relative group">
@@ -491,7 +453,7 @@ export const Register = () => {
                     {/* Registration City */}
                     <div className="flex flex-col gap-2">
                       <Label className="text-[13px] font-semibold text-slate-700">
-                        Registration City
+                        Registration City <RequiredField />
                       </Label>
 
                       <div className="relative group">
@@ -504,7 +466,7 @@ export const Register = () => {
                     {/* State / Province */}
                     <div className="flex flex-col gap-2">
                       <Label className="text-[13px] font-semibold text-slate-700">
-                        State / Province
+                        State / Province <RequiredField />
                       </Label>
 
                       <div className="relative group">
@@ -517,7 +479,7 @@ export const Register = () => {
                     {/* Registration District */}
                     <div className="flex flex-col gap-2">
                       <Label className="text-[13px] font-semibold text-slate-700">
-                        Registration District
+                        Registration District <RequiredField />
                       </Label>
 
                       <div className="relative group">
@@ -530,31 +492,13 @@ export const Register = () => {
                     {/* Registration Postal Code */}
                     <div className="flex flex-col gap-2">
                       <Label className="text-[13px] font-semibold text-slate-700">
-                        Registration Postal Code
+                        Registration Postal Code <RequiredField />
                       </Label>
 
                       <div className="relative group">
                         <Input value={String(data.reg_postal_code ?? "")} onChange={(e) => set({ reg_postal_code: e.target.value })} placeholder="000000"
                           className="h-10 text-sm border-slate-200 bg-slate-100/20 rounded-sm text-gray-900 shadow-sm placeholder:!text-gray-400 transition-all hover:border-slate-300 hover:bg-white focus:bg-white focus:!border-green-500 focus-visible:!ring-4 focus:!ring-green-500/10"
                         />
-                      </div>
-                    </div>
-
-                  </div>
-
-                  {/* Bottom Information */}
-                  <div className="pt-5 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-                    <div className="flex items-center gap-2.5">
-                      {/* <div className="h-8 w-8 shrink-0 rounded-full bg-emerald-50 flex items-center justify-center">
-                            logo here
-                      </div> */}
-                      <div>
-                        <p className="text-xs font-semibold text-slate-700">
-                          Your information is secure
-                        </p>
-                        <p className="text-[11px] text-slate-400 mt-0.5">
-                          Your organization details are protected.
-                        </p>
                       </div>
                     </div>
                   </div>
@@ -605,7 +549,7 @@ export const Register = () => {
                     {/* Address Line */}
                     <div className="flex flex-col gap-2">
                       <Label className="text-[13px] font-semibold text-slate-700">
-                        Address Line
+                        Address Line <RequiredField />
                       </Label>
 
                       <div className="relative group">
@@ -618,7 +562,7 @@ export const Register = () => {
                     {/* City */}
                     <div className="flex flex-col gap-2">
                       <Label className="text-[13px] font-semibold text-slate-700">
-                        City
+                        City <RequiredField />
                       </Label>
 
                       <div className="relative group">
@@ -631,7 +575,7 @@ export const Register = () => {
                     {/* State / Province */}
                     <div className="flex flex-col gap-2">
                       <Label className="text-[13px] font-semibold text-slate-700">
-                        State / Province
+                        State / Province <RequiredField />
                       </Label>
 
                       <div className="relative group">
@@ -644,7 +588,7 @@ export const Register = () => {
                     {/* District */}
                     <div className="flex flex-col gap-2">
                       <Label className="text-[13px] font-semibold text-slate-700">
-                        District
+                        District <RequiredField />
                       </Label>
 
                       <div className="relative group">
@@ -657,30 +601,13 @@ export const Register = () => {
                     {/* Office Postal Code */}
                     <div className="flex flex-col gap-2">
                       <Label className="text-[13px] font-semibold text-slate-700">
-                        Office Postal Code
+                        Office Postal Code <RequiredField />
                       </Label>
 
                       <div className="relative group">
                         <Input value={String(data.op_postal_code ?? "")} onChange={(e) => set({ op_postal_code: e.target.value })} placeholder="000000"
                           className="h-10 text-sm border-slate-200 bg-slate-100/20 rounded-sm text-gray-900 shadow-sm placeholder:!text-gray-400 transition-all hover:border-slate-300 hover:bg-white focus:bg-white focus:!border-green-500 focus-visible:!ring-4 focus:!ring-green-500/10"
                         />
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Bottom Information */}
-                  <div className="pt-5 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-                    <div className="flex items-center gap-2.5">
-                      {/* <div className="h-8 w-8 shrink-0 rounded-full bg-emerald-50 flex items-center justify-center">
-                            logo here
-                      </div> */}
-                      <div>
-                        <p className="text-xs font-semibold text-slate-700">
-                          Your information is secure
-                        </p>
-                        <p className="text-[11px] text-slate-400 mt-0.5">
-                          Your organization details are protected.
-                        </p>
                       </div>
                     </div>
                   </div>
@@ -732,7 +659,7 @@ export const Register = () => {
                     {/* License Number */}
                     <div className="flex flex-col gap-2">
                       <Label className="text-[13px] font-semibold text-slate-700">
-                        License Number
+                        License Number <RequiredField />
                       </Label>
 
                       <div className="relative group">
@@ -745,7 +672,7 @@ export const Register = () => {
                     {/* Issuing Authority */}
                     <div className="flex flex-col gap-2">
                       <Label className="text-[13px] font-semibold text-slate-700">
-                        Issuing Authority
+                        Issuing Authority <RequiredField />
                       </Label>
 
                       <div className="relative group">
@@ -758,7 +685,7 @@ export const Register = () => {
                     {/* License Type */}
                     <div className="flex flex-col gap-2">
                       <Label className="text-[13px] font-semibold text-slate-700">
-                        License Type
+                        License Type <RequiredField />
                       </Label>
 
                       <div className="relative group">
@@ -771,7 +698,7 @@ export const Register = () => {
                     {/* License Issue Date */}
                     <div className="flex flex-col gap-2">
                       <Label className="text-[13px] font-semibold text-slate-700">
-                        License Issue Date
+                        License Issue Date <RequiredField />
                       </Label>
 
                       <div className="relative group">
@@ -784,7 +711,7 @@ export const Register = () => {
                     {/* License Expiry Date */}
                     <div className="flex flex-col gap-2">
                       <Label className="text-[13px] font-semibold text-slate-700">
-                        License Expiry Date
+                        License Expiry Date <RequiredField />
                       </Label>
 
                       <div className="relative group">
@@ -797,7 +724,7 @@ export const Register = () => {
                     {/* Renewal Status */}
                     <div className="flex flex-col gap-2">
                       <Label htmlFor="renewal_status" className="text-[13px] font-semibold text-slate-700">
-                        Renewal Status
+                        Renewal Status <RequiredField />
                       </Label>
 
                       <div className="relative group">
@@ -815,31 +742,13 @@ export const Register = () => {
                     <div className="flex flex-col gap-2 sm:col-span-2">
                       <div className="flex items-center justify-between gap-2">
                         <Label htmlFor="certificate" className="text-[13px] font-semibold text-slate-700">
-                          Certificate
+                          Certificate <RequiredField />
                         </Label>
                       </div>
 
                       <div className="relative group">
-                        <Input id="certificate" type="file" onChange={(e) => set({ certificate: e.target.files?.[0] ?? null })}
-                          className="h-10 text-sm border-slate-200 bg-slate-100/20 rounded-sm text-gray-900 shadow-sm placeholder:!text-gray-400 transition-all hover:border-slate-300 hover:bg-white focus:bg-white focus:!border-green-500 focus-visible:!ring-4 focus:!ring-green-500/10"
-                        />
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Bottom Information */}
-                  <div className="pt-5 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-                    <div className="flex items-center gap-2.5">
-                      {/* <div className="h-8 w-8 shrink-0 rounded-full bg-emerald-50 flex items-center justify-center">
-                            logo here
-                      </div> */}
-                      <div>
-                        <p className="text-xs font-semibold text-slate-700">
-                          Your information is secure
-                        </p>
-                        <p className="text-[11px] text-slate-400 mt-0.5">
-                          Your organization details are protected.
-                        </p>
+                        {/* document image */}
+                        <DocumentUpload/>
                       </div>
                     </div>
                   </div>
@@ -890,7 +799,7 @@ export const Register = () => {
                     {/* Permitted Category */}
                     <div className="flex flex-col gap-2">
                       <Label className="text-[13px] font-semibold text-slate-700">
-                        Permitted Category
+                        Permitted Category <RequiredField />
                       </Label>
 
                       <div className="relative group">
@@ -903,30 +812,13 @@ export const Register = () => {
                     {/* Narcotics Permit Number */}
                     <div className="flex flex-col gap-2">
                       <Label className="text-[13px] font-semibold text-slate-700">
-                        Narcotics Permit Number
+                        Narcotics Permit Number <RequiredField />
                       </Label>
 
                       <div className="relative group">
                         <Input value={String(data.narcotics_permit_number ?? "")} onChange={(e) => set({ narcotics_permit_number: e.target.value })} placeholder="Enter narcotics permit number"
                           className="h-10 text-sm border-slate-200 bg-slate-100/20 rounded-sm text-gray-900 shadow-sm placeholder:!text-gray-400 transition-all hover:border-slate-300 hover:bg-white focus:bg-white focus:!border-green-500 focus-visible:!ring-4 focus:!ring-green-500/10"
                         />
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Bottom Information */}
-                  <div className="pt-5 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-                    <div className="flex items-center gap-2.5">
-                      {/* <div className="h-8 w-8 shrink-0 rounded-full bg-emerald-50 flex items-center justify-center">
-                            logo here
-                      </div> */}
-                      <div>
-                        <p className="text-xs font-semibold text-slate-700">
-                          Your information is secure
-                        </p>
-                        <p className="text-[11px] text-slate-400 mt-0.5">
-                          Your organization details are protected.
-                        </p>
                       </div>
                     </div>
                   </div>
@@ -951,7 +843,7 @@ export const Register = () => {
                   </h2>
               </div>
 
-              <div className="relative mb-2 overflow-hidden rounded-2xl bg-gradient-to-br from-white/10 via-white to-blue-20/10 px-4 py-1 sm:px-4 sm:py-1">
+              <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-white/10 via-white to-blue-20/10 px-4 py-1 sm:px-4 sm:py-1">
                 <h1 className="text-sm font-extrabold tracking-tight text-slate-900 sm:text-lg lg:text-xl">
                   Create your account
                 </h1>
@@ -976,7 +868,7 @@ export const Register = () => {
                     {/* Full Name */}
                     <div className="flex flex-col gap-2">
                       <Label className="text-[13px] font-semibold text-slate-700">
-                        Full Name
+                        Full Name <RequiredField />
                       </Label>
 
                       <div className="relative group">
@@ -989,7 +881,7 @@ export const Register = () => {
                     {/* Date of Birth */}
                     <div className="flex flex-col gap-2">
                       <Label className="text-[13px] font-semibold text-slate-700">
-                        Date of Birth
+                        Date of Birth <RequiredField />
                       </Label>
 
                       <div className="relative group">
@@ -1002,7 +894,7 @@ export const Register = () => {
                     {/* Document Type */}
                     <div className="flex flex-col gap-2">
                       <Label className="text-[13px] font-semibold text-slate-700">
-                        Document Type
+                        Document Type <RequiredField />
                       </Label>
 
                       <div className="relative group">
@@ -1015,7 +907,7 @@ export const Register = () => {
                     {/* National ID Number */}
                     <div className="flex flex-col gap-2">
                       <Label className="text-[13px] font-semibold text-slate-700">
-                        National ID Number
+                        National ID Number <RequiredField />
                       </Label>
 
                       <div className="relative group">
@@ -1028,7 +920,7 @@ export const Register = () => {
                     {/* Phone */}
                     <div className="flex flex-col gap-2">
                       <Label className="text-[13px] font-semibold text-slate-700">
-                        Phone
+                        Phone <RequiredField />
                       </Label>
 
                       <div className="relative group">
@@ -1041,7 +933,7 @@ export const Register = () => {
                     {/* Email */}
                     <div className="flex flex-col gap-2">
                       <Label className="text-[13px] font-semibold text-slate-700">
-                        Email
+                        Email <RequiredField />
                       </Label>
 
                       <div className="relative group">
@@ -1054,7 +946,7 @@ export const Register = () => {
                     {/* Address */}
                     <div className="flex flex-col gap-2">
                       <Label className="text-[13px] font-semibold text-slate-700">
-                        Address
+                        Address <RequiredField />
                       </Label>
 
                       <div className="relative group">
@@ -1063,52 +955,37 @@ export const Register = () => {
                         />
                       </div>
                     </div>
-
-                    {/* Owner Photo */}
-                    <div className="flex flex-col gap-2">
-                      <Label htmlFor="owner_photo" className="text-[13px] font-semibold text-slate-700">
-                        Owner Photo
-                      </Label>
-
-                      <div className="relative group">
-                        <Input id="owner_photo" type="file" accept="image/*" onChange={(e) => set({ owner_photo: e.target.files?.[0] ?? null })}
-                          className="h-10 text-sm border-slate-200 bg-slate-100/20 rounded-sm text-gray-900 shadow-sm placeholder:!text-gray-400 transition-all hover:border-slate-300 hover:bg-white focus:bg-white focus:!border-green-500 focus-visible:!ring-4 focus:!ring-green-500/10"
-                        />
-                      </div>
-                    </div>
-
-                    {/* Upload Document */}
-                    <div className="flex flex-col gap-2 sm:col-span-2">
-                      <Label htmlFor="upload_document" className="text-[13px] font-semibold text-slate-700">
-                        Upload Document
-                      </Label>
-
-                      <div className="relative group">
-                        <Input id="upload_document" type="file" onChange={(e) => set({ upload_document: e.target.files?.[0] ?? null })}
-                          className="h-10 text-sm border-slate-200 bg-slate-100/20 rounded-sm text-gray-900 shadow-sm placeholder:!text-gray-400 transition-all hover:border-slate-300 hover:bg-white focus:bg-white focus:!border-green-500 focus-visible:!ring-4 focus:!ring-green-500/10"
-                        />
-                      </div>
-                    </div>
                   </div>
+                  
+                 </div>
+                 
+              </div>
+             
+              <div className="grid grid-cols-2 gap-3 relative -top-2 -mb-4">
+                {/* Owner Photo */}
+                <div className="flex flex-col gap-2">
+                  <Label htmlFor="owner_photo" className="text-[13px] font-semibold text-slate-700">
+                    Owner Photo <RequiredField />
+                  </Label>
 
-                 {/* Bottom Information */}
-                  <div className="pt-5 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-                    <div className="flex items-center gap-2.5">
-                      {/* <div className="h-8 w-8 shrink-0 rounded-full bg-emerald-50 flex items-center justify-center">
-                            logo here
-                      </div> */}
-                      <div>
-                        <p className="text-xs font-semibold text-slate-700">
-                          Your information is secure
-                        </p>
-                        <p className="text-[11px] text-slate-400 mt-0.5">
-                          Your organization details are protected.
-                        </p>
-                      </div>
-                    </div>
+                  <div className="relative group">
+                    {/* document image */}
+                    <DocumentUpload />
                   </div>
                 </div>
+
+                {/* Upload Document */}
+                <div className="flex flex-col gap-2">
+                  <Label htmlFor="upload_document" className="text-[13px] font-semibold text-slate-700">
+                    Upload Document <RequiredField />
+                  </Label>
+
+                  <div className="relative group">
+                  {/* document image */}
+                  <DocumentUpload/>
+                </div>
               </div>
+            </div>
           </div>
         ),
       },
@@ -1154,7 +1031,7 @@ export const Register = () => {
                     {/* Full Name */}
                     <div className="flex flex-col gap-2">
                       <Label className="text-[13px] font-semibold text-slate-700">
-                        Full Name
+                        Full Name <RequiredField />
                       </Label>
 
                       <div className="relative group">
@@ -1169,7 +1046,7 @@ export const Register = () => {
                     {/* Council Registration Number */}
                     <div className="flex flex-col gap-2">
                       <Label className="text-[13px] font-semibold text-slate-700">
-                        Council Registration Number
+                        Council Registration Number <RequiredField />
                       </Label>
 
                       <div className="relative group">
@@ -1182,7 +1059,7 @@ export const Register = () => {
                     {/* Qualification */}
                     <div className="flex flex-col gap-2">
                       <Label className="text-[13px] font-semibold text-slate-700">
-                        Qualification
+                        Qualification <RequiredField />
                       </Label>
 
                       <div className="relative group">
@@ -1195,7 +1072,7 @@ export const Register = () => {
                     {/* License Expiry Date */}
                     <div className="flex flex-col gap-2">
                       <Label className="text-[13px] font-semibold text-slate-700">
-                        License Expiry Date
+                        License Expiry Date <RequiredField />
                       </Label>
 
                       <div className="relative group">
@@ -1208,33 +1085,31 @@ export const Register = () => {
                     {/* License Upload */}
                     <div className="flex flex-col gap-2">
                       <Label htmlFor="license_upload" className="text-[13px] font-semibold text-slate-700">
-                        License Upload
+                        License Upload <RequiredField />
                       </Label>
 
                       <div className="relative group">
-                        <Input id="license_upload" type="file" onChange={(e) => set({ license_upload: e.target.files?.[0] ?? null })}
-                          className="h-10 text-sm border-slate-200 bg-slate-100/20 rounded-sm text-gray-900 shadow-sm placeholder:!text-gray-400 transition-all hover:border-slate-300 hover:bg-white focus:bg-white focus:!border-green-500 focus-visible:!ring-4 focus:!ring-green-500/10"
-                        />
+                        {/* document image */}
+                        <DocumentUpload/>
                       </div>
                     </div>
 
                     {/* Appointment Letter Upload */}
                     <div className="flex flex-col gap-2">
                       <Label htmlFor="appointment_letter_upload" className="text-[13px] font-semibold text-slate-700">
-                        Appointment Letter Upload
+                        Appointment Letter Upload <RequiredField />
                       </Label>
 
                       <div className="relative group">
-                        <Input id="appointment_letter_upload" type="file" onChange={(e) => set({ appointment_letter_upload: e.target.files?.[0] ?? null })}
-                          className="h-10 text-sm border-slate-200 bg-slate-100/20 rounded-sm text-gray-900 shadow-sm placeholder:!text-gray-400 transition-all hover:border-slate-300 hover:bg-white focus:bg-white focus:!border-green-500 focus-visible:!ring-4 focus:!ring-green-500/10"
-                        />
+                        {/* document image */}
+                        <DocumentUpload/>
                       </div>
                     </div>
 
                     {/* Consent Confirmed */}
                     <div className="flex flex-col gap-2 sm:col-span-2">
                       <Label className="text-[13px] font-semibold text-slate-700">
-                        Consent Confirmed
+                        Consent Confirmed <RequiredField />y
                       </Label>
 
                       <div className="flex items-center gap-3 p-4 transition-all hover:border-slate-300 hover:bg-white">
@@ -1248,22 +1123,6 @@ export const Register = () => {
                     </div>
                   </div>
 
-                  {/* Bottom Information */}
-                  <div className="pt-5 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-                    <div className="flex items-center gap-2.5">
-                      {/* <div className="h-8 w-8 shrink-0 rounded-full bg-emerald-50 flex items-center justify-center">
-                            logo here
-                      </div> */}
-                      <div>
-                        <p className="text-xs font-semibold text-slate-700">
-                          Your information is secure
-                        </p>
-                        <p className="text-[11px] text-slate-400 mt-0.5">
-                          Your organization details are protected.
-                        </p>
-                      </div>
-                    </div>
-                  </div>
                 </div>
               </div>
           </div>
@@ -1305,42 +1164,37 @@ export const Register = () => {
 
       {/* Wizard Form */}
       <div className="relative w-screen h-screen bg-white">
-        <div className="w-full overflow-hidden bg-gradient-to-br from-emerald-50 to-emerald-100 flex items-center justify-center">
-        <div className="absolute z- top-0 w-full max-w-[1000px] overflow-hidden ">
-          <Slider {...settings}>
+        <div className="w-screen overflow-hidden bg-gradient-to-br from-emerald-50 to-emerald-100 flex items-center justify-center">
+        <div className="absolute z-8 top-0  max-w-1000 max-h-20% overflow-hidden ">
+         
+        </div>
+      </div>
+      
+        
+        <div className="absolute w-full h-82 bg-green-600" />
+         <Slider {...settings}>
             {[
               "pharmacyMedicine.jpeg",
-              // "Doctor-rafiki.png",
+              "two.jpg",
               // "Hospital room-rafiki.png",
               // "Mammography-rafiki.png",
               // "Medical care-rafiki.png",
             ].map((img, i) => (
-              <div key={i} className="w-full">
-                <div className="flex h-dvh w-full items-center justify-center px-4">
-                  <Image
-                    alt="Pharmacy illustration"
-                    width={1200}
-                    height={1200}
-                    src={`/vector/${img}`}
-                    className="block h-auto max-h-[220dvh] relative bottom-40 w-full object-contain"
-                  />
+              <div key={i} className="bg-cover h-80 ">
+                <div className="flex h-100 items-center justify-center px-4 opacity-20" style={{ backgroundImage: `url(/vector/${img})` }}>
                 </div>
               </div>
             ))}
           </Slider>
-        </div>
-      </div>
-        
-        <div className="absolute w-full h-[30vh] bg-green-600" />
-        
+
           <FormWizard ref={wizard} schema={schema} onComplete={(data) => onSubmit(data as Ionboarding)}
                   classNames={{
-                    root: "flex relative top-45 flex-col w-full mx-auto max-w-[80%] h-[75vh] min-h-[560px] overflow-hidden bg-white/90 shadow-xl",
+                    root: "flex z-10 relative bottom-20 h-250 sm:h-250 lg:h-165 flex-col w-full mx-auto max-w-400 overflow-hidden bg-white shadow-xl",
                     stepList: "wizard-step-list flex w-full items-center justify-between gap-3 px-5 py-5 sm:px-3",
                     step: "wizard-step",
                     stepActive: "wizard-step-active",
                     content: "w-full min-w-0 border-0 bg-white",
-                    footer: "mt-auto flex w-full shrink-0 items-center justify-end gap-3 px-5 pb-5 sm:px-6",
+                    footer: "mt-auto flex w-full shrink-0 items-center justify-end gap-3 px-5 pb-5 sm:px-5",
                     backButton: "inline-flex bg-zinc-500 px-8 py-2 text-sm font-semibold text-white shadow-md transition-all duration-200 hover:-translate-y-0.5 hover:bg-slate-600 hover:shadow-md",
                     nextButton: "inline-flex bg-gradient-to-r from-emerald-500 to-emerald-700 px-8 py-2 text-sm font-semibold text-white shadow-md transition-all duration-200 hover:-translate-y-0.5 hover:from-emerald-600 hover:to-emerald-800 hover:shadow-md",
                     finishButton: "inline-flex bg-gradient-to-r from-emerald-500 to-emerald-700 px-6 py-2 text-sm font-semibold text-white shadow-md transition-all duration-200 hover:-translate-y-0.5 hover:from-emerald-600 hover:to-emerald-800 hover:shadow-md",
