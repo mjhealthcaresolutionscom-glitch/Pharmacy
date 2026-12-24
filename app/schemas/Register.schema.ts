@@ -7,7 +7,7 @@ export const Registerschema = yup.object({
   business_type: yup.string().required("Business type is required"),
   trade_name: yup.string().required("Trade name is required").matches(/^[A-Za-z]+(?: [A-Za-z]+)*$/,"Only letters and one space between words allowed."),
   email: yup.string().email("Invalid email").required("Email is required").matches(/^[a-zA-Z][a-zA-Z0-9_]*@gmail\.com$/,'Invalid email.'),
-  website: yup.string().required("Website is required").url("Must be a valid URL").optional().matches(/^https?:\/\/[a-zA-Z0-9]+(?:[a-zA-Z0-9-]*[a-zA-Z0-9])?\.com$/,"Invalid URL."),
+  website: yup.string().required("Website is required").url("Must be a valid URL").optional().matches(/^https:\/\/(?:[A-Za-z]+(?:-[A-Za-z]+)*\.)*[A-Za-z]+(?:-[A-Za-z]+)*\.com$/,"Invalid URL."),
 
 
   // Company Registration and Tax

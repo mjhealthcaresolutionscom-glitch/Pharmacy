@@ -36,9 +36,16 @@ import { isAbsolute } from "path";
 
 
 
+
 export const Register = () => {
   const router = useRouter();
 
+
+  const validateStep =
+  (fields: (keyof yup.InferType<typeof Registerschema>)[]) =>
+  ({ data }: any) =>
+    Registerschema.pick(fields).isValidSync(data);
+  
   const settings = {
     dots: false,
     infinite: true,
@@ -185,14 +192,14 @@ export const Register = () => {
 
 
               {/* Form */}
-              <div className=" rounded-sm border border-slate-200 overflow-hidden">
+              <div className=" rounded-sm overflow-hidden">
 
                 {/* Card Header */}
-                <div className="px-5 py-3 bg-gradient-to-r from-blue-200 to-emerald-50 overflow-hidden">
+                {/* <div className="px-5 py-3 bg-gradient-to-r from-blue-200 to-emerald-50 overflow-hidden">
                   <h2 className="text-lg font-bold text-slate-900">
                     Business Information
                   </h2>
-                </div>
+                </div> */}
 
                 {/* Form Fields */}
                 <div className="p-5 sm:p-5 lg:p-5">
@@ -325,14 +332,14 @@ export const Register = () => {
               </div>
 
               {/* Form */}
-              <div className="bg-white rounded-3xl border border-slate-200 overflow-hidden">
+              <div className="bg-white rounded-3xl overflow-hidden">
 
                 {/* Card Header */}
-                <div className="px-5 py-3 bg-gradient-to-r from-blue-200 to-emerald-50 overflow-hidden">
+                {/* <div className="px-5 py-3 bg-gradient-to-r from-blue-200 to-emerald-50 overflow-hidden">
                   <h2 className="text-lg font-bold text-slate-900">
                     Registration and Tax Details
                   </h2>
-                </div>
+                </div> */}
 
                 {/* Form Fields */}
                 <div className="p-5 sm:p-5 lg:p-5">
@@ -455,14 +462,14 @@ export const Register = () => {
               </div>
 
               {/* Form */}
-              <div className="bg-white rounded-3xl border border-slate-200 overflow-hidden">
+              <div className="bg-white rounded-3xl overflow-hidden">
 
                 {/* Card Header */}
-                <div className="px-5 py-3 bg-gradient-to-r from-blue-200 to-emerald-50 overflow-hidden">
+                {/* <div className="px-5 py-3 bg-gradient-to-r from-blue-200 to-emerald-50 overflow-hidden">
                   <h2 className="text-lg font-bold text-slate-900">
                     Registrated Address
                   </h2>
-                </div>
+                </div> */}
 
                 {/* Form Fields */}
                 <div className="p-5 sm:p-5 lg:p-5">
@@ -582,14 +589,14 @@ export const Register = () => {
               </div>
 
               {/* Form */}
-              <div className="bg-white rounded-3xl border border-slate-200 overflow-hidden">
+              <div className="bg-white rounded-3xl overflow-hidden">
 
                 {/* Card Header */}
-                <div className="px-5 py-3 bg-gradient-to-r from-blue-200 to-emerald-50 overflow-hidden">
+                {/* <div className="px-5 py-3 bg-gradient-to-r from-blue-200 to-emerald-50 overflow-hidden">
                   <h2 className="text-lg font-bold text-slate-900">
                     Office Address
                   </h2>
-                </div>
+                </div> */}
 
                 {/* Form Fields */}
                 <div className="p-5 sm:p-5 lg:p-5">
@@ -709,14 +716,14 @@ export const Register = () => {
               </div>
 
               {/* Form */}
-              <div className="bg-white rounded-3xl border border-slate-200 overflow-hidden">
+              <div className="bg-white rounded-3xl overflow-hidden">
 
                 {/* Card Header */}
-                <div className="px-5 py-3 bg-gradient-to-r from-blue-200 to-emerald-50 overflow-hidden">
+                {/* <div className="px-5 py-3 bg-gradient-to-r from-blue-200 to-emerald-50 overflow-hidden">
                   <h2 className="text-lg font-bold text-slate-900">
                     License Details
                   </h2>
-                </div>
+                </div> */}
 
                 {/* Form Fields */}
                 <div className="p-5 sm:p-5 lg:p-5">
@@ -867,14 +874,14 @@ export const Register = () => {
               </div>
 
               {/* Form */}
-              <div className="bg-white rounded-3xl border border-slate-200 overflow-hidden">
+              <div className="bg-white rounded-3xl overflow-hidden">
 
                 {/* Card Header */}
-                <div className="px-5 py-3 bg-gradient-to-r from-blue-200 to-emerald-50 overflow-hidden">
+                {/* <div className="px-5 py-3 bg-gradient-to-r from-blue-200 to-emerald-50 overflow-hidden">
                   <h2 className="text-lg font-bold text-slate-900">
                     Permits
                   </h2>
-                </div>
+                </div> */}
 
                 {/* Form Fields */}
                 <div className="p-5 sm:p-5 lg:p-5">
@@ -954,14 +961,14 @@ export const Register = () => {
               </div>
 
               {/* Form */}
-              <div className="bg-white rounded-3xl border border-slate-200 overflow-hidden">
+              <div className="bg-white rounded-3xl overflow-hidden">
 
                 {/* Card Header */}
-                <div className="px-5 py-3 bg-gradient-to-r from-blue-200 to-emerald-50 overflow-hidden">
+                {/* <div className="px-5 py-3 bg-gradient-to-r from-blue-200 to-emerald-50 overflow-hidden">
                   <h2 className="text-lg font-bold text-slate-900">
                     Owner/Director Information
                   </h2>
-                </div>
+                </div> */}
 
                 {/* Form Fields */}
                 <div className="p-5 sm:p-5 lg:p-5">
@@ -1131,14 +1138,14 @@ export const Register = () => {
               </div>
 
               {/* Form */}
-              <div className="bg-white rounded-3xl border border-slate-200 overflow-hidden">
+              <div className="bg-white rounded-3xl overflow-hidden">
 
                 {/* Card Header */}
-                <div className="px-5 py-3 bg-gradient-to-r from-blue-200 to-emerald-50 overflow-hidden">
+                {/* <div className="px-5 py-3 bg-gradient-to-r from-blue-200 to-emerald-50 overflow-hidden">
                   <h2 className="text-lg font-bold text-slate-900">
                     Pharmacy Incharge
                   </h2>
-                </div>
+                </div> */}
 
                 {/* Form Fields */}
                 <div className="p-5 sm:p-5 lg:p-5">
@@ -1270,15 +1277,43 @@ export const Register = () => {
       <Toaster />
 
       {/* Back Slider */}
-      <div className="h-dvh w-full overflow-hidden bg-gradient-to-br from-emerald-50 to-emerald-100 flex items-center justify-center">
-        <div className="w-full max-w-[1000px] overflow-hidden">
+      {/* <div className="w-full overflow-hidden bg-gradient-to-br from-emerald-50 to-emerald-100 flex items-center justify-center">
+        <div className="w-full max-w-[1000px] overflow-hidden ">
           <Slider {...settings}>
             {[
-              "Hospital building-rafiki.png",
-              "Doctor-rafiki.png",
-              "Hospital room-rafiki.png",
-              "Mammography-rafiki.png",
-              "Medical care-rafiki.png",
+              "pharmacyMedicine.jpeg",
+              // "Doctor-rafiki.png",
+              // "Hospital room-rafiki.png",
+              // "Mammography-rafiki.png",
+              // "Medical care-rafiki.png",
+            ].map((img, i) => (
+              <div key={i} className="w-full">
+                <div className="flex h-dvh w-full items-center justify-center px-4">
+                  <Image
+                    alt="Pharmacy illustration"
+                    width={1200}
+                    height={1200}
+                    src={`/vector/${img}`}
+                    className="block h-auto max-h-[220dvh] relative bottom-40 w-full object-contain"
+                  />
+                </div>
+              </div>
+            ))}
+          </Slider>
+        </div>
+      </div> */}
+
+      {/* Wizard Form */}
+      <div className="relative w-screen h-screen bg-white">
+        <div className="w-full overflow-hidden bg-gradient-to-br from-emerald-50 to-emerald-100 flex items-center justify-center">
+        <div className="absolute z- top-0 w-full max-w-[1000px] overflow-hidden ">
+          <Slider {...settings}>
+            {[
+              "pharmacyMedicine.jpeg",
+              // "Doctor-rafiki.png",
+              // "Hospital room-rafiki.png",
+              // "Mammography-rafiki.png",
+              // "Medical care-rafiki.png",
             ].map((img, i) => (
               <div key={i} className="w-full">
                 <div className="flex h-dvh w-full items-center justify-center px-4">
@@ -1295,24 +1330,24 @@ export const Register = () => {
           </Slider>
         </div>
       </div>
-
-      {/* Wizard Form */}
-      <div className="register-wizard absolute inset-0 overflow-hidden bg-black/20">
-        <FormWizard ref={wizard} schema={schema} onComplete={(data) => onSubmit(data as Ionboarding)}
-          classNames={{
-            root: "flex relative top-55 flex-col w-full mx-auto max-w-[80%] h-[75vh] min-h-[560px] overflow-hidden rounded-xl bg-white/90 shadow-xl",
-            stepList: "wizard-step-list flex w-full items-center justify-between gap-3 px-5 py-1 sm:px-0",
-            step: "wizard-step",
-            stepActive: "wizard-step-active",
-            content: "w-full min-w-0 border-0 bg-white",
-            footer: "mt-auto flex w-full shrink-0 items-center justify-end gap-3 border-t border-slate-100 px-5 pb-3 sm:px-6",
-            backButton: "inline-flex rounded bg-gradient-to-r from-emerald-500 to-emerald-700 px-6 py-2 text-sm font-semibold text-white shadow-md transition-all duration-200 hover:-translate-y-0.5 hover:from-emerald-600 hover:to-emerald-800 hover:shadow-md",
-            nextButton: "inline-flex rounded bg-gradient-to-r from-emerald-500 to-emerald-700 px-6 py-2 text-sm font-semibold text-white shadow-md transition-all duration-200 hover:-translate-y-0.5 hover:from-emerald-600 hover:to-emerald-800 hover:shadow-md",
-            finishButton: "inline-flex rounded bg-gradient-to-r from-emerald-500 to-emerald-700 px-6 py-2 text-sm font-semibold text-white shadow-md transition-all duration-200 hover:-translate-y-0.5 hover:from-emerald-600 hover:to-emerald-800 hover:shadow-md",
-          }}
-        />  
+        
+        <div className="absolute w-full h-[30vh] bg-green-600" />
+        
+          <FormWizard ref={wizard} schema={schema} onComplete={(data) => onSubmit(data as Ionboarding)}
+                  classNames={{
+                    root: "flex relative top-45 flex-col w-full mx-auto max-w-[80%] h-[75vh] min-h-[560px] overflow-hidden bg-white/90 shadow-xl",
+                    stepList: "wizard-step-list flex w-full items-center justify-between gap-3 px-5 py-5 sm:px-3",
+                    step: "wizard-step",
+                    stepActive: "wizard-step-active",
+                    content: "w-full min-w-0 border-0 bg-white",
+                    footer: "mt-auto flex w-full shrink-0 items-center justify-end gap-3 px-5 pb-5 sm:px-6",
+                    backButton: "inline-flex bg-zinc-500 px-8 py-2 text-sm font-semibold text-white shadow-md transition-all duration-200 hover:-translate-y-0.5 hover:bg-slate-600 hover:shadow-md",
+                    nextButton: "inline-flex bg-gradient-to-r from-emerald-500 to-emerald-700 px-8 py-2 text-sm font-semibold text-white shadow-md transition-all duration-200 hover:-translate-y-0.5 hover:from-emerald-600 hover:to-emerald-800 hover:shadow-md",
+                    finishButton: "inline-flex bg-gradient-to-r from-emerald-500 to-emerald-700 px-6 py-2 text-sm font-semibold text-white shadow-md transition-all duration-200 hover:-translate-y-0.5 hover:from-emerald-600 hover:to-emerald-800 hover:shadow-md",
+                  }}
+                />  
+        </div>
       </div>
-    </div>
   );
 };
 
@@ -1321,7 +1356,7 @@ const Section = ({
   icon,
   children,
 }: {
-  title: string;
+  title: string; 
   icon: any;
   children: any;
 }) => (
