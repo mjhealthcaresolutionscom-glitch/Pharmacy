@@ -19,30 +19,27 @@ const DocumentUpload = ({
 
     onFileChange(file);
 
-    // Allow selecting the same file again
     e.target.value = "";
   };
 
   return (
     <div className="flex justify-center">
       <div className="relative group w-full">
-        <div className="flex flex-col border-2 border-dashed w-full p-3 items-center justify-center bg-gray-50">
-          <p className="text-gray-700 font-medium mt-3 break-all text-center">
+        <div className="flex flex-col border-2 border-dashed w-full py-1 items-center justify-center bg-gray-50">
+          <p className="flex text-gray-700 font-medium mt-3 break-all text-center">
+            <MdOutlineDocumentScanner className="text-green-600 text-xl relative bottom-" />
             {selectedFile?.name || "Upload image"}
           </p>
 
           <p className="text-sm text-gray-400 mt-1">
-            {selectedFile
-              ? "Document added successfully"
-              : "Click here to select your document"}
+            {selectedFile ? "Document added successfully" : "Click here to select your document (only png, jpg, jpeg allowed)"}
           </p>
         </div>
 
         <div
           onClick={() => fileInputRef.current?.click()}
-          className="absolute inset-0 cursor-pointer flex justify-center py-4"
+          className="absolute inset-0 cursor-pointer flex justify-center py-1"
         >
-          <MdOutlineDocumentScanner className="text-green-600 text-2xl relative bottom-3" />
         </div>
 
         <input

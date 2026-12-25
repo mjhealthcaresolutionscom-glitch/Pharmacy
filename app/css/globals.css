@@ -345,9 +345,7 @@ input[type="time"] {
   counter-increment: wizard-step;
   display: inline-flex;
   align-items: center;
-  justify-content: center;
   gap: 0.5rem;
-  /* flex-shrink: 0; */
   padding: 0.5rem 0.25rem;
   border: none;
   border-radius: 0;
@@ -355,6 +353,22 @@ input[type="time"] {
   color: #94a3b8;
   font-size: 12px;
   font-weight: 500;
+}
+
+/* Hide the default number and show a circular number */
+.wizard-step::before {
+  content: counter(wizard-step);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  min-width: 24px;
+  border-radius: 50%;
+  background: #e5e7eb;
+  color: #64748b;
+  font-size: 12px;
+  font-weight: 600;
 }
 
 /* Active Step */

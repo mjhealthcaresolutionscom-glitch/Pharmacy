@@ -43,13 +43,50 @@ import { Controller } from "react-hook-form";
 
 export const Register = () => {
   const router = useRouter();
-
-
-  const validateStep =
-  (fields: (keyof yup.InferType<typeof Registerschema>)[]) =>
-  ({ data }: any) =>
-    Registerschema.pick(fields).isValidSync(data);
   
+  const [fieldErrors, setFieldErrors] = useState<Registerschema>({});
+
+  const validateField = async (fieldName: keyof yup.InferType<typeof Registerschema>, value) => {
+    try {
+      await Registerschema.validateAt(fieldName, { [fieldName]: value,});
+      const formError = { ...fieldErrors };
+      formError[fieldName] = "";
+      setFieldErrors(formError);
+    } catch (error) {
+      if (error instanceof yup.ValidationError) {
+        setFieldErrors((prev:unknown) => ({ ...prev, [fieldName]: error.message,}));
+      }
+    }
+  };
+
+
+  // prevent form form switch with arrow button
+  function noArrowSwitch(e: React.KeyboardEvent) {
+    if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
+      e.stopPropagation();
+    }
+  }
+
+
+  // const validateStep = (fields: (keyof yup.InferType<typeof Registerschema>)[]) => ({ data }: any) => Registerschema.pick(fields).isValidSync(data);
+  
+  const validateStep = (fields: string[]) => {
+    return ({ data }: any) => {
+      let isValid = true;
+
+      fields.forEach((field) => {
+        const value = data[field];
+
+        if (!value) {
+          setFieldErrors((prev) => ({ ...prev, [field]: `${field.replaceAll("_", " ")} is required`, }));
+          isValid = false;
+        } else {
+          setFieldErrors((prev) => ({ ...prev, [field]: "",}));
+        }
+      });
+      return isValid;
+    };
+  };
   const settings = {
     dots: false,
     infinite: true,
@@ -102,17 +139,18 @@ export const Register = () => {
   // };
 
   const wizard = useRef<FormWizardMethods>(null);
-  const set = (patch: Record<string, unknown>) =>
-    wizard.current?.updateData(patch);
+  const set = (patch: Record<string, unknown>) => wizard.current?.updateData(patch);
 
 
     const formInitialData = {
       // Business Details
       legal_name: "",
-      business_type: "",
       trade_name: "",
+      business_type: "",
       email: "",
-      website: "",
+      website: "",      
+      permitted_category: "",
+      narcotics_permit_number: "",
       organization_logo: null as File | null,
 
       // Registration and Tax
@@ -120,14 +158,13 @@ export const Register = () => {
       registration_date: "",
       tax_id_type: "",
       tax_id: "",
-      tax_id_type_document: null as File | null,
-
-      // Registered Address
       reg_address: "",
       reg_city: "",
       state: "",
       reg_district: "",
       reg_postal_code: "",
+      tax_id_type_document: null as File | null,
+
 
       // Office Address
       op_address_line: "",
@@ -144,10 +181,6 @@ export const Register = () => {
       license_expiry_date: "",
       renewal_status: "",
       license_upload: null as File | null,
-
-      // Permits
-      permitted_category: "",
-      narcotics_permit_number: "",
 
       // Owner / Director
       full_name: "",
@@ -177,7 +210,7 @@ export const Register = () => {
       {
         id: "Business",
         title: "Business Details",
-        // validate: validateStep([ "legal_name", "trade_name", "email", "website", "business_type","organization_logo"]),
+        validate: validateStep([ "legal_name", "trade_name", "email", "website", "business_type","organization_logo", "permitted_category", "narcotics_permit_number",]),
         content: ({ data }) => (
           
           <div className="flex-1 max-w-full px-4">
@@ -195,13 +228,6 @@ export const Register = () => {
               {/* Form */}
               <div className=" rounded-sm overflow-hidden">
 
-                {/* Card Header */}
-                {/* <div className="px-5 py-3 bg-gradient-to-r from-blue-200 to-emerald-50 overflow-hidden">
-                  <h2 className="text-lg font-bold text-slate-900">
-                    Business Information
-                  </h2>
-                </div> */}
-
                 {/* Form Fields */}
                 <div className="p-5 sm:p-5 lg:p-5">
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -213,29 +239,10 @@ export const Register = () => {
                       </Label>
 
                       <div className="relative group">
-                        <Input id="legal_name" placeholder="Green Valley Pvt. Ltd."  value={String(data.legal_name ?? "")} onChange={(e) => set({ legal_name: e.target.value })}  
+                        <Input id="legal_name" placeholder="Green Valley Pvt. Ltd."  value={String(data.legal_name ?? "")} onChange={(e) => { const value = e.target.value; set({ legal_name: value }); validateField("legal_name", value); }}
                           className="h-10 text-sm border-slate-200 bg-slate-100/20 rounded-sm text-gray-900 shadow-sm placeholder:text-gray-400! transition-all hover:border-slate-300 hover:bg-white focus:bg-white focus:border-green-500! focus-visible:ring-4! focus:ring-green-500/10!"
                         />
-                        {errors.legal_name?.message && (<p className="text-red-500! text-xs mt-1">{errors.legal_name.message}</p>)}
-
-                      </div>
-                    </div>
-
-                    {/* Business Type */}
-                    <div className="flex flex-col gap-2">
-                      <Label htmlFor="business_type" className="text-[13px] font-semibold text-slate-700">
-                        Business Type <RequiredField />
-                      </Label>
-
-                      <div className="relative group">
-                        <select id="business_type" value={String(data.business_type ?? "")} onChange={(e) => set({ business_type: e.target.value })}
-                          className="h-10 w-full pl-3 rounded-sm border border-slate-200 bg-slate-50/70 text-sm text-gray-900 shadow-sm transition-all hover:border-slate-300 hover:bg-white focus:bg-white focus:border-green-500 focus-visible:ring-4 focus:ring-green-500/10"
-                        >
-                          <option value="" disabled>Select business type</option>
-                            <option>Public</option>
-                            <option>Private</option>
-                          
-                        </select>
+                        {fieldErrors.legal_name && ( <p className="text-red-500 text-xs mt-1"> {fieldErrors.legal_name} </p>)}
                       </div>
                     </div>
 
@@ -246,9 +253,27 @@ export const Register = () => {
                       </Label>
 
                       <div className="relative group">
-                        <Input id="trade_name" value={String(data.trade_name ?? "")} onChange={(e) => set({ trade_name: e.target.value })} placeholder="Green Valley"
+                        <Input id="trade_name" value={String(data.trade_name ?? "")} onChange={(e) => { const value = e.target.value; set({ trade_name: value }); validateField("trade_name", value); }} placeholder="Green Valley"
                           className="h-10 text-sm border-slate-200 bg-slate-100/20 rounded-sm text-gray-900 shadow-sm placeholder:text-gray-400! transition-all hover:border-slate-300 hover:bg-white focus:bg-white focus:border-green-500! focus-visible:ring-4! focus:ring-green-500/10!"
                         />
+                        {fieldErrors.trade_name && ( <p className="text-red-500 text-xs mt-1"> {fieldErrors.trade_name} </p>)}
+                      </div>
+                    </div>
+
+                    {/* Business Type */}
+                    <div className="flex flex-col gap-2">
+                      <Label htmlFor="business_type" className="text-[13px] font-semibold text-slate-700">
+                        Business Type <RequiredField />
+                      </Label>
+
+                      <div className="relative group">
+                        <select id="business_type" value={String(data.business_type ?? "")} onChange={(e) => { const value = e.target.value; set({ business_type: value }); validateField("business_type", value); }}
+                          className="h-10 w-full pl-3 rounded-sm border border-slate-200 bg-slate-50/70 text-sm text-gray-900 shadow-sm transition-all hover:border-slate-300 hover:bg-white focus:bg-white focus:border-green-500 focus-visible:ring-4 focus:ring-green-500/10"
+                        >
+                          <option value="" disabled>Select business type</option>
+                            <option>Public</option>
+                            <option>Private</option>
+                        </select>
                       </div>
                     </div>
 
@@ -259,9 +284,41 @@ export const Register = () => {
                       </Label>
 
                       <div className="relative group">
-                        <Input id="business_email" type="email" value={String(data.email ?? "")} onChange={(e) => set({ email: e.target.value })} placeholder="name@company.com"
+                        <Input id="email" type="email" value={String(data.email ?? "")} onChange={(e) => { const value = e.target.value; set({ email: value }); validateField("email", value); }} placeholder="name@company.com"
                           className="h-10 text-sm border-slate-200 bg-slate-100/20 rounded-sm text-gray-900 shadow-sm placeholder:text-gray-400! transition-all hover:border-slate-300 hover:bg-white focus:bg-white focus:border-green-500! focus-visible:ring-4! focus:ring-green-500/10!"
                         />
+                        {fieldErrors.email && ( <p className="text-red-500 text-xs mt-1"> {fieldErrors.email} </p>)}
+                      </div>
+                    </div>
+
+                    {/* Permitted Category */}
+                    <div className="flex flex-col gap-2">
+                      <Label className="text-[13px] font-semibold text-slate-700">
+                        Permitted Category<RequiredField />
+                      </Label>
+
+                      <div className="relative group">
+                        <select id="permitted_category" value={String(data.permitted_category  ?? "")} onChange={(e) => { const value = e.target.value; set({ permitted_category: value }); validateField("permitted_category", value); }}
+                          className="h-10 w-full pl-3 rounded-sm border border-slate-200 bg-slate-50/70 text-sm text-gray-900 shadow-sm transition-all hover:border-slate-300 hover:bg-white focus:bg-white focus:border-green-500 focus-visible:ring-4 focus:ring-green-500/10"
+                        >
+                          <option value="" disabled>Select permitted category</option>
+                            <option>OTC</option>
+                            <option>Prescription</option>
+                        </select>
+                      </div>
+                    </div>
+
+                    {/* Narcotics Permit Number */}
+                    <div className="flex flex-col gap-2">
+                      <Label className="text-[13px] font-semibold text-slate-700">
+                        Narcotics Permit Number <RequiredField />
+                      </Label>
+
+                      <div className="relative group">
+                        <Input id="narcotics_permit_number" value={String(data.narcotics_permit_number ?? "")} onChange={(e) => { const value = e.target.value; set({ narcotics_permit_number: value }); validateField("narcotics_permit_number", value); }} placeholder="Enter narcotics permit number"
+                          className="h-10 text-sm border-slate-200 bg-slate-100/20 rounded-sm text-gray-900 shadow-sm placeholder:text-gray-400! transition-all hover:border-slate-300 hover:bg-white focus:bg-white focus:border-green-500! focus-visible:ring-4! focus:ring-green-500/10!"
+                        />
+                        {fieldErrors.narcotics_permit_number && ( <p className="text-red-500 text-xs mt-1"> {fieldErrors.narcotics_permit_number} </p>)}
                       </div>
                     </div>
 
@@ -274,9 +331,10 @@ export const Register = () => {
                       </div>
 
                       <div className="relative group">
-                        <Input id="website" type="url" value={String(data.website ?? "")} onChange={(e) => set({ website: e.target.value })} placeholder="https://www.yourorganization.com"
+                        <Input id="website" type="url" value={String(data.website ?? "")} onChange={(e) => { const value = e.target.value; set({ website: value }); validateField("website", value); }} placeholder="https://www.yourorganization.com"
                           className="h-10 text-sm border-slate-200 bg-slate-100/20 rounded-sm text-gray-900 shadow-sm placeholder:text-gray-400! transition-all hover:border-slate-300 hover:bg-white focus:bg-white focus:border-green-500! focus-visible:ring-4! focus:ring-green-500/10!"
                         />
+                        {fieldErrors.website && ( <p className="text-red-500 text-xs mt-1"> {fieldErrors.website} </p>)}
                       </div>
                     </div>
 
@@ -302,7 +360,7 @@ export const Register = () => {
       {
         id: "registration",
         title: "Registration and Tax",
-        // validate: validateStep([ "registration_number", "registration_date", "tax_id_type", "tax_id","tax_id_type_document"]),
+        validate: validateStep([ "registration_number", "registration_date", "tax_id_type", "tax_id","tax_id_type_document", "reg_address", "reg_city", "state", "reg_district", "reg_postal_code",]),
         content: ({ data }) => (          
             <div className="flex-1 max-w-full  px-4">
 
@@ -318,13 +376,6 @@ export const Register = () => {
               {/* Form */}
               <div className="bg-white">
 
-                {/* Card Header */}
-                {/* <div className="px-5 py-3 bg-gradient-to-r from-blue-200 to-emerald-50 overflow-hidden">
-                  <h2 className="text-lg font-bold text-slate-900">
-                    Registration and Tax Details
-                  </h2>
-                </div> */}
-
                 {/* Form Fields */}
                 <div className="p-5 sm:p-5 lg:p-5">
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -337,9 +388,10 @@ export const Register = () => {
 
                       <div className="relative group">
 
-                        <Input value={String(data.registration_number ?? "")} onChange={(e) => set({ registration_number: e.target.value })} placeholder="123457/078/079"
+                        <Input id="registration_number" value={String(data.registration_number ?? "")} onChange={(e) => { const value = e.target.value; set({ registration_number: value }); validateField("registration_number", value); }} placeholder="123457/078/079"
                           className="h-10 text-sm border-slate-200 bg-slate-100/20 rounded-sm text-gray-900 shadow-sm placeholder:text-gray-400! transition-all hover:border-slate-300 hover:bg-white focus:bg-white focus:border-green-500! focus-visible:ring-4! focus:ring-green-500/10!"
                         />
+                        {fieldErrors.registration_number && ( <p className="text-red-500 text-xs mt-1"> {fieldErrors.registration_number} </p>)}
                       </div>
                     </div>
 
@@ -350,14 +402,12 @@ export const Register = () => {
                       </Label>
 
                       <div className="relative group">
-                        <Controller name="registration_date" control={control}
+                        <Controller  name="registration_date" control={control}
                           render={({ field }) => (
                             <CustomDatePicker value={String(field.value ?? "")} onChange={(value: string) => { field.onChange(value); set({ registration_date: value });}}/>
                           )}
                         />
-                        {/* <Input id="registration_date" type="date" value={String(data.registration_date ?? "")} onChange={(e) => set({ registration_date: e.target.value })}
-                          className="h-10 text-sm border-slate-200 bg-slate-100/20 rounded-sm text-gray-900 shadow-sm placeholder:!text-gray-400 transition-all hover:border-slate-300 hover:bg-white focus:bg-white focus:!border-green-500 focus-visible:!ring-4 focus:!ring-green-500/10"
-                        /> */}
+                        {fieldErrors.registration_date && ( <p className="text-red-500 text-xs mt-1"> {fieldErrors.registration_date} </p>)}
                       </div>
                     </div>
 
@@ -368,7 +418,7 @@ export const Register = () => {
                       </Label>
 
                       <div className="relative group">
-                        <select id="tax_id_type" value={String(data.tax_id_type ?? "")} onChange={(e) => set({ tax_id_type: e.target.value })}
+                        <select id="tax_id_type" value={String(data.tax_id_type ?? "")} onChange={(e) => { const value = e.target.value; set({ tax_id_type: value }); validateField("tax_id_type", value); }}
                           className="h-10 w-full pl-3 rounded-sm border border-slate-200 bg-slate-50/70 text-sm text-gray-900 shadow-sm transition-all hover:border-slate-300 hover:bg-white focus:bg-white focus:border-green-500 focus-visible:ring-4 focus:ring-green-500/10"
                         >
                           <option disabled> Select Tax ID Type </option>
@@ -390,60 +440,12 @@ export const Register = () => {
                       <div className="relative group">
                         {/* Logo here */}
 
-                        <Input id="tax_id" value={String(data.tax_id ?? "")} onChange={(e) => set({ tax_id: e.target.value })} placeholder="601234567" 
+                        <Input id="tax_id" value={String(data.tax_id ?? "")} onChange={(e) => { const value = e.target.value; set({ tax_id: value }); validateField("tax_id", value); }} placeholder="601234567" 
                           className="h-10 text-sm border-slate-200 bg-slate-100/20 rounded-sm text-gray-900 shadow-sm placeholder:text-gray-400! transition-all hover:border-slate-300 hover:bg-white focus:bg-white focus:border-green-500! focus-visible:ring-4! focus:ring-green-500/10!"
                         />
+                        {fieldErrors.tax_id && ( <p className="text-red-500 text-xs mt-1"> {fieldErrors.tax_id} </p>)}
                       </div>
                     </div>
-
-                    <div className="flex flex-col gap-2 sm:col-span-2">
-                      <div className="flex items-center justify-between gap-2">
-                        <Label htmlFor="website" className="text-[13px] font-semibold text-slate-700">
-                          {data.tax_id_type ? `${data.tax_id_type} document` : "Upload Document"} <RequiredField />
-                        </Label>
-                      </div>
-
-                      <div className="relative group">
-                        {/* document image */}
-                        <DocumentUpload selectedFile={data.tax_id_type_document} onFileChange={(file) => set({ tax_id_type_document: file }) }/>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-          </div>
-        ),
-      },
-
-      {
-        id: "registered-address",
-        title: "Registered Address",
-        // validate: validateStep([ "reg_address", "reg_city", "state", "reg_district", "reg_postal_code",]),
-        content: ({ data }) => (
-          <div className="flex-1 max-w-full px-4">
-
-              <div className="relative rounded-2xl bg-linear-to-br from-white/10 via-white to-blue-20/10 px-4 sm:px-4">
-                <h1 className="text-sm font-extrabold tracking-tight text-slate-900 sm:text-lg lg:text-xl">
-                  Create your account
-                </h1>
-                <p className="text-sm leading-6 text-slate-400 sm:text-sm">
-                  Register your organization to get started.
-                </p>
-              </div>
-
-              {/* Form */}
-              <div className="bg-white">
-
-                {/* Card Header */}
-                {/* <div className="px-5 py-3 bg-gradient-to-r from-blue-200 to-emerald-50 overflow-hidden">
-                  <h2 className="text-lg font-bold text-slate-900">
-                    Registrated Address
-                  </h2>
-                </div> */}
-
-                {/* Form Fields */}
-                <div className="p-5 sm:p-5 lg:p-5">
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
 
                     {/* Address Line */}
                     <div className="flex flex-col gap-2">
@@ -452,9 +454,10 @@ export const Register = () => {
                       </Label>
 
                       <div className="relative group">
-                        <Input value={String(data.reg_address ?? "")} onChange={(e) => set({ reg_address: e.target.value })} placeholder="Street address"
+                        <Input id="reg_address" value={String(data.reg_address ?? "")} onChange={(e) => { const value = e.target.value; set({ reg_address: value }); validateField("reg_address", value); }} placeholder="Street address"
                           className="h-10 text-sm border-slate-200 bg-slate-100/20 rounded-sm text-gray-900 shadow-sm placeholder:text-gray-400! transition-all hover:border-slate-300 hover:bg-white focus:bg-white focus:border-green-500! focus-visible:ring-4! focus:ring-green-500/10!"
                         />
+                        {fieldErrors.reg_address && ( <p className="text-red-500 text-xs mt-1"> {fieldErrors.reg_address} </p>)}
                       </div>
                     </div>
 
@@ -465,9 +468,10 @@ export const Register = () => {
                       </Label>
 
                       <div className="relative group">
-                        <Input value={String(data.reg_city ?? "")} onChange={(e) => set({ reg_city: e.target.value })} placeholder="Kathmandu"
+                        <Input id="reg_city" value={String(data.reg_city ?? "")} onChange={(e) => { const value = e.target.value; set({ reg_city: value }); validateField("reg_city", value); }} placeholder="Kathmandu"
                           className="h-10 text-sm border-slate-200 bg-slate-100/20 rounded-sm text-gray-900 shadow-sm placeholder:text-gray-400! transition-all hover:border-slate-300 hover:bg-white focus:bg-white focus:border-green-500! focus-visible:ring-4! focus:ring-green-500/10!"
                         />
+                        {fieldErrors.reg_city && ( <p className="text-red-500 text-xs mt-1"> {fieldErrors.reg_city} </p>)}
                       </div>
                     </div>
 
@@ -478,9 +482,10 @@ export const Register = () => {
                       </Label>
 
                       <div className="relative group">
-                        <Input value={String(data.state ?? "")} onChange={(e) => set({ state: e.target.value })} placeholder="State / Province"
+                        <Input id="state" value={String(data.state ?? "")} onChange={(e) => { const value = e.target.value; set({ legal_name: value }); validateField("legal_name", value); }} placeholder="State / Province"
                           className="h-10 text-sm border-slate-200 bg-slate-100/20 rounded-sm text-gray-900 shadow-sm placeholder:text-gray-400! transition-all hover:border-slate-300 hover:bg-white focus:bg-white focus:border-green-500! focus-visible:ring-4! focus:ring-green-500/10!"
                         />
+                        {fieldErrors.state && ( <p className="text-red-500 text-xs mt-1"> {fieldErrors.state} </p>)}
                       </div>
                     </div>
 
@@ -491,9 +496,10 @@ export const Register = () => {
                       </Label>
 
                       <div className="relative group">
-                        <Input value={String(data.reg_district ?? "")} onChange={(e) => set({ reg_district: e.target.value })} placeholder="Kathmandu"
+                        <Input id="reg_district" value={String(data.reg_district ?? "")} onChange={(e) => { const value = e.target.value; set({ reg_district: value }); validateField("reg_district", value); }} placeholder="Kathmandu"
                           className="h-10 text-sm border-slate-200 bg-slate-100/20 rounded-sm text-gray-900 shadow-sm placeholder:text-gray-400! transition-all hover:border-slate-300 hover:bg-white focus:bg-white focus:border-green-500! focus-visible:ring-4! focus:ring-green-500/10!"
                         />
+                        {fieldErrors.reg_district && ( <p className="text-red-500 text-xs mt-1"> {fieldErrors.reg_district} </p>)}
                       </div>
                     </div>
 
@@ -504,21 +510,36 @@ export const Register = () => {
                       </Label>
 
                       <div className="relative group">
-                        <Input value={String(data.reg_postal_code ?? "")} onChange={(e) => set({ reg_postal_code: e.target.value })} placeholder="000000"
+                        <Input value={String(data.reg_postal_code ?? "")} onChange={(e) => { const value = e.target.value; set({ reg_postal_code: value }); validateField("reg_postal_code", value); }} placeholder="000000"
                           className="h-10 text-sm border-slate-200 bg-slate-100/20 rounded-sm text-gray-900 shadow-sm placeholder:text-gray-400! transition-all hover:border-slate-300 hover:bg-white focus:bg-white focus:border-green-500! focus-visible:ring-4! focus:ring-green-500/10!"
                         />
+                        {fieldErrors.reg_postal_code && ( <p className="text-red-500 text-xs mt-1"> {fieldErrors.reg_postal_code} </p>)}
                       </div>
                     </div>
+
+                    <div className="flex flex-col gap-2">
+                      <div className="flex items-center justify-between gap-2">
+                        <Label htmlFor="website" className="text-[13px] font-semibold text-slate-700">
+                          {data.tax_id_type ? `${data.tax_id_type} document` : "Upload Document"} <RequiredField />
+                        </Label>
+                      </div>
+
+                      <div className="relative group">
+                        <DocumentUpload selectedFile={data.tax_id_type_document} onFileChange={(file) => set({ tax_id_type_document: file }) }/>
+                      </div>
+                    </div>
+
                   </div>
                 </div>
               </div>
           </div>
         ),
       },
+
       {
         id: "office-address",
         title: "Office Address",
-        // validate: validateStep([ "op_address_line", "op_city", "op_state", "op_district", "op_postal_code",]),
+        validate: validateStep([ "op_address_line", "op_city", "op_state", "op_district", "op_postal_code",]),
         content: ({ data }) => (          
           <div className="flex-1 max-w-full  px-4">
 
@@ -534,13 +555,6 @@ export const Register = () => {
               {/* Form */}
               <div className="bg-white">
 
-                {/* Card Header */}
-                {/* <div className="px-5 py-3 bg-gradient-to-r from-blue-200 to-emerald-50 overflow-hidden">
-                  <h2 className="text-lg font-bold text-slate-900">
-                    Office Address
-                  </h2>
-                </div> */}
-
                 {/* Form Fields */}
                 <div className="p-5 sm:p-5 lg:p-5">
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -552,9 +566,10 @@ export const Register = () => {
                       </Label>
 
                       <div className="relative group">
-                        <Input value={String(data.op_address_line ?? "")} onChange={(e) => set({ op_address_line: e.target.value })} placeholder="Street address"
+                        <Input value={String(data.op_address_line ?? "")} onChange={(e) => { const value = e.target.value; set({ op_address_line: value }); validateField("op_address_line", value); }} placeholder="Street address"
                           className="h-10 text-sm border-slate-200 bg-slate-100/20 rounded-sm text-gray-900 shadow-sm placeholder:text-gray-400! transition-all hover:border-slate-300 hover:bg-white focus:bg-white focus:border-green-500! focus-visible:ring-4! focus:ring-green-500/10!"
                         />
+                        {fieldErrors.op_address_line && ( <p className="text-red-500 text-xs mt-1"> {fieldErrors.op_address_line} </p>)}
                       </div>
                     </div>
 
@@ -565,9 +580,10 @@ export const Register = () => {
                       </Label>
 
                       <div className="relative group">
-                        <Input value={String(data.op_city ?? "")} onChange={(e) => set({ op_city: e.target.value })} placeholder="Kathmandu"
+                        <Input value={String(data.op_city ?? "")} onChange={(e) => { const value = e.target.value; set({ op_city: value }); validateField("op_city", value); }} placeholder="Kathmandu"
                           className="h-10 text-sm border-slate-200 bg-slate-100/20 rounded-sm text-gray-900 shadow-sm placeholder:text-gray-400! transition-all hover:border-slate-300 hover:bg-white focus:bg-white focus:border-green-500! focus-visible:ring-4! focus:ring-green-500/10!"
                         />
+                        {fieldErrors.op_city && ( <p className="text-red-500 text-xs mt-1"> {fieldErrors.op_city} </p>)}
                       </div>
                     </div>
 
@@ -578,9 +594,10 @@ export const Register = () => {
                       </Label>
 
                       <div className="relative group">
-                        <Input value={String(data.op_state ?? "")} onChange={(e) => set({ op_state: e.target.value })} placeholder="State / Province"
+                        <Input value={String(data.op_state ?? "")} onChange={(e) => { const value = e.target.value; set({ op_state: value }); validateField("op_state", value); }} placeholder="State / Province"
                           className="h-10 text-sm border-slate-200 bg-slate-100/20 rounded-sm text-gray-900 shadow-sm placeholder:text-gray-400! transition-all hover:border-slate-300 hover:bg-white focus:bg-white focus:border-green-500! focus-visible:ring-4! focus:ring-green-500/10!"
                         />
+                        {fieldErrors.op_state && ( <p className="text-red-500 text-xs mt-1"> {fieldErrors.op_state} </p>)}
                       </div>
                     </div>
 
@@ -591,9 +608,10 @@ export const Register = () => {
                       </Label>
 
                       <div className="relative group">
-                        <Input value={String(data.op_district ?? "")} onChange={(e) => set({ op_district: e.target.value })} placeholder="Kathmandu"
+                        <Input value={String(data.op_district ?? "")} onChange={(e) => { const value = e.target.value; set({ op_district: value }); validateField("op_district", value); }} placeholder="Kathmandu"
                           className="h-10 text-sm border-slate-200 bg-slate-100/20 rounded-sm text-gray-900 shadow-sm placeholder:text-gray-400! transition-all hover:border-slate-300 hover:bg-white focus:bg-white focus:border-green-500! focus-visible:ring-4! focus:ring-green-500/10!"
                         />
+                        {fieldErrors.op_district && ( <p className="text-red-500 text-xs mt-1"> {fieldErrors.op_district} </p>)}
                       </div>
                     </div>
 
@@ -604,9 +622,10 @@ export const Register = () => {
                       </Label>
 
                       <div className="relative group">
-                        <Input value={String(data.op_postal_code ?? "")} onChange={(e) => set({ op_postal_code: e.target.value })} placeholder="000000"
+                        <Input value={String(data.op_postal_code ?? "")} onChange={(e) => { const value = e.target.value; set({ op_postal_code: value }); validateField("op_postal_code", value); }} placeholder="000000"
                           className="h-10 text-sm border-slate-200 bg-slate-100/20 rounded-sm text-gray-900 shadow-sm placeholder:text-gray-400! transition-all hover:border-slate-300 hover:bg-white focus:bg-white focus:border-green-500! focus-visible:ring-4! focus:ring-green-500/10!"
                         />
+                        {fieldErrors.op_postal_code && ( <p className="text-red-500 text-xs mt-1"> {fieldErrors.op_postal_code} </p>)}
                       </div>
                     </div>
                   </div>
@@ -619,7 +638,7 @@ export const Register = () => {
       {
         id: "license",
         title: "License Details",
-        // validate: validateStep([ "license_number", "issuing_authority", "license_type", "license_issue_date", "license_expiry_date", "renewal_status", "certificate","license_upload",]),
+        validate: validateStep([ "license_number", "issuing_authority", "license_type", "license_issue_date", "license_expiry_date", "renewal_status", "certificate","license_upload",]),
         content: ({ data }) => (          
           <div className="flex-1 max-w-full  px-4">
 
@@ -635,13 +654,6 @@ export const Register = () => {
               {/* Form */}
               <div className="bg-white">
 
-                {/* Card Header */}
-                {/* <div className="px-5 py-3 bg-gradient-to-r from-blue-200 to-emerald-50 overflow-hidden">
-                  <h2 className="text-lg font-bold text-slate-900">
-                    License Details
-                  </h2>
-                </div> */}
-
                 {/* Form Fields */}
                 <div className="p-5 sm:p-5 lg:p-5">
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -653,9 +665,10 @@ export const Register = () => {
                       </Label>
 
                       <div className="relative group">
-                        <Input value={String(data.license_number ?? "")} onChange={(e) => set({ license_number: e.target.value })} placeholder="Enter license number"
+                        <Input value={String(data.license_number ?? "")} onChange={(e) => { const value = e.target.value; set({ license_number: value }); validateField("license_number", value); }} placeholder="Enter license number"
                           className="h-10 text-sm border-slate-200 bg-slate-100/20 rounded-sm text-gray-900 shadow-sm placeholder:text-gray-400! transition-all hover:border-slate-300 hover:bg-white focus:bg-white focus:border-green-500! focus-visible:ring-4! focus:ring-green-500/10!"
                         />
+                        {fieldErrors.license_number && ( <p className="text-red-500 text-xs mt-1"> {fieldErrors.license_number} </p>)}
                       </div>
                     </div>
 
@@ -666,9 +679,10 @@ export const Register = () => {
                       </Label>
 
                       <div className="relative group">
-                        <Input value={String(data.issuing_authority ?? "")} onChange={(e) => set({ issuing_authority: e.target.value })} placeholder="Enter issuing authority"
+                        <Input value={String(data.issuing_authority ?? "")} onChange={(e) => { const value = e.target.value; set({ issuing_authority: value }); validateField("issuing_authority", value); }} placeholder="Enter issuing authority"
                           className="h-10 text-sm border-slate-200 bg-slate-100/20 rounded-sm text-gray-900 shadow-sm placeholder:text-gray-400! transition-all hover:border-slate-300 hover:bg-white focus:bg-white focus:border-green-500! focus-visible:ring-4! focus:ring-green-500/10!"
                         />
+                        {fieldErrors.issuing_authority && ( <p className="text-red-500 text-xs mt-1"> {fieldErrors.issuing_authority} </p>)}
                       </div>
                     </div>
 
@@ -679,9 +693,10 @@ export const Register = () => {
                       </Label>
 
                       <div className="relative group">
-                        <Input value={String(data.license_type ?? "")} onChange={(e) => set({ license_type: e.target.value })} placeholder="Enter license type"
+                        <Input value={String(data.license_type ?? "")} onChange={(e) => { const value = e.target.value; set({ license_type: value }); validateField("license_type", value); }} placeholder="Enter license type"
                           className="h-10 text-sm border-slate-200 bg-slate-100/20 rounded-sm text-gray-900 shadow-sm placeholder:text-gray-400! transition-all hover:border-slate-300 hover:bg-white focus:bg-white focus:border-green-500! focus-visible:ring-4! focus:ring-green-500/10!"
                         />
+                        {fieldErrors.license_type && ( <p className="text-red-500 text-xs mt-1"> {fieldErrors.license_type} </p>)}
                       </div>
                     </div>
 
@@ -697,6 +712,7 @@ export const Register = () => {
                             <CustomDatePicker value={String(field.value ?? "")} onChange={(value: string) => { field.onChange(value); set({ license_issue_date: value });}}/>
                           )}
                         />
+                        {fieldErrors.license_issue_date && ( <p className="text-red-500 text-xs mt-1"> {fieldErrors.license_issue_date} </p>)}
                       </div>
                     </div>
 
@@ -712,6 +728,7 @@ export const Register = () => {
                             <CustomDatePicker value={String(field.value ?? "")} onChange={(value: string) => { field.onChange(value); set({ license_expiry_date: value });}}/>
                           )}
                         />
+                        {fieldErrors.license_expiry_date && ( <p className="text-red-500 text-xs mt-1"> {fieldErrors.license_expiry_date} </p>)}
                       </div>
                     </div>
 
@@ -722,7 +739,7 @@ export const Register = () => {
                       </Label>
 
                       <div className="relative group">
-                        <select id="renewal_status" value={String(data.renewal_status ?? "")} onChange={(e) => set({ renewal_status: e.target.value })}
+                        <select id="renewal_status" value={String(data.renewal_status ?? "")} onChange={(e) => { const value = e.target.value; set({ renewal_status: value }); validateField("renewal_status", value); }}
                           className="h-10 w-full pl-3 rounded-sm border border-slate-200 bg-slate-50/70 text-sm text-gray-900 shadow-sm transition-all hover:border-slate-300 hover:bg-white focus:bg-white focus:border-green-500 focus-visible:ring-4 focus:ring-green-500/10"
                         >
                           <option value="" disabled>
@@ -751,71 +768,11 @@ export const Register = () => {
           </div>
         ),
       },
-      {
-        id: "permits",
-        title: "Permits & Permitted Categories",
-        // validate: validateStep([ "permitted_category", "narcotics_permit_number",]),
-        content: ({ data }) => (          
-          <div className="flex-1 max-w-full px-4">
-
-              <div className="relative bg-linear-to-br from-white/10 via-white to-blue-20/10 px-4 sm:px-4">
-                <h1 className="text-sm font-extrabold tracking-tight text-slate-900 sm:text-lg lg:text-xl">
-                  Create your account
-                </h1>
-                <p className="text-sm leading-6 text-slate-400 sm:text-sm">
-                  Register your organization to get started.
-                </p>
-              </div>
-
-              {/* Form */}
-              <div className="bg-white">
-
-                {/* Card Header */}
-                {/* <div className="px-5 py-3 bg-gradient-to-r from-blue-200 to-emerald-50 overflow-hidden">
-                  <h2 className="text-lg font-bold text-slate-900">
-                    Permits
-                  </h2>
-                </div> */}
-
-                {/* Form Fields */}
-                <div className="p-5 sm:p-5 lg:p-5">
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-
-                    {/* Permitted Category */}
-                    <div className="flex flex-col gap-2">
-                      <Label className="text-[13px] font-semibold text-slate-700">
-                        Permitted Category <RequiredField />
-                      </Label>
-
-                      <div className="relative group">
-                        <Input value={String(data.permitted_category ?? "")} onChange={(e) => set({ permitted_category: e.target.value })} placeholder="Enter permitted category"
-                          className="h-10 text-sm border-slate-200 bg-slate-100/20 rounded-sm text-gray-900 shadow-sm placeholder:text-gray-400! transition-all hover:border-slate-300 hover:bg-white focus:bg-white focus:border-green-500! focus-visible:ring-4! focus:ring-green-500/10!"
-                        />
-                      </div>
-                    </div>
-
-                    {/* Narcotics Permit Number */}
-                    <div className="flex flex-col gap-2">
-                      <Label className="text-[13px] font-semibold text-slate-700">
-                        Narcotics Permit Number <RequiredField />
-                      </Label>
-
-                      <div className="relative group">
-                        <Input value={String(data.narcotics_permit_number ?? "")} onChange={(e) => set({ narcotics_permit_number: e.target.value })} placeholder="Enter narcotics permit number"
-                          className="h-10 text-sm border-slate-200 bg-slate-100/20 rounded-sm text-gray-900 shadow-sm placeholder:text-gray-400! transition-all hover:border-slate-300 hover:bg-white focus:bg-white focus:border-green-500! focus-visible:ring-4! focus:ring-green-500/10!"
-                        />
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-          </div>
-        ),
-      },
+      
       {
         id: "owner",
         title: "Owner/Director",
-        // validate: validateStep([ "full_name", "dob", "document_type", "national_id_number", "phone", "owner_email", "address", "owner_photo", "upload_document",]),
+        validate: validateStep([ "full_name", "dob", "document_type", "national_id_number", "phone", "owner_email", "address", "owner_photo", "upload_document",]),
         content: ({ data }) => (
           <div className="flex-1 max-w-full  px-4">
 
@@ -831,13 +788,6 @@ export const Register = () => {
               {/* Form */}
               <div className="bg-white">
 
-                {/* Card Header */}
-                {/* <div className="px-5 py-3 bg-gradient-to-r from-blue-200 to-emerald-50 overflow-hidden">
-                  <h2 className="text-lg font-bold text-slate-900">
-                    Owner/Director Information
-                  </h2>
-                </div> */}
-
                 {/* Form Fields */}
                 <div className="p-5 sm:p-5 lg:p-5">
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -848,9 +798,10 @@ export const Register = () => {
                       </Label>
 
                       <div className="relative group">
-                        <Input value={String(data.full_name ?? "")} onChange={(e) => set({ full_name: e.target.value })} placeholder="Enter full name"
+                        <Input value={String(data.full_name ?? "")} onChange={(e) => { const value = e.target.value; set({ full_name: value }); validateField("full_name", value); }} placeholder="Enter full name"
                           className="h-10 text-sm border-slate-200 bg-slate-100/20 rounded-sm text-gray-900 shadow-sm placeholder:text-gray-400! transition-all hover:border-slate-300 hover:bg-white focus:bg-white focus:border-green-500! focus-visible:ring-4! focus:ring-green-500/10!"
                         />
+                        {fieldErrors.full_name && ( <p className="text-red-500 text-xs mt-1"> {fieldErrors.full_name} </p>)}
                       </div>
                     </div>
 
@@ -866,9 +817,7 @@ export const Register = () => {
                             <CustomDatePicker value={String(field.value ?? "")} onChange={(value: string) => { field.onChange(value); set({ dob: value });}}/>
                           )}
                         />
-                        {/* <Input id="registration_date" type="date" value={String(data.registration_date ?? "")} onChange={(e) => set({ registration_date: e.target.value })}
-                          className="h-10 text-sm border-slate-200 bg-slate-100/20 rounded-sm text-gray-900 shadow-sm placeholder:!text-gray-400 transition-all hover:border-slate-300 hover:bg-white focus:bg-white focus:!border-green-500 focus-visible:!ring-4 focus:!ring-green-500/10"
-                        /> */}
+                        {fieldErrors.dob && ( <p className="text-red-500 text-xs mt-1"> {fieldErrors.dob} </p>)}
                       </div>
                     </div>
 
@@ -879,9 +828,10 @@ export const Register = () => {
                       </Label>
 
                       <div className="relative group">
-                        <Input value={String(data.document_type ?? "")} onChange={(e) => set({ document_type: e.target.value })} placeholder="Select document type"
+                        <Input value={String(data.document_type ?? "")} onChange={(e) => { const value = e.target.value; set({ document_type: value }); validateField("document_type", value); }} placeholder="Select document type"
                           className="h-10 text-sm border-slate-200 bg-slate-100/20 rounded-sm text-gray-900 shadow-sm placeholder:text-gray-400! transition-all hover:border-slate-300 hover:bg-white focus:bg-white focus:border-green-500! focus-visible:ring-4! focus:ring-green-500/10!"
                         />
+                        {fieldErrors.document_type && ( <p className="text-red-500 text-xs mt-1"> {fieldErrors.document_type} </p>)}
                       </div>
                     </div>
 
@@ -892,9 +842,10 @@ export const Register = () => {
                       </Label>
 
                       <div className="relative group">
-                        <Input value={String(data.national_id_number ?? "")} onChange={(e) => set({ national_id_number: e.target.value })} placeholder="Enter national ID number"
+                        <Input value={String(data.national_id_number ?? "")} onChange={(e) => { const value = e.target.value; set({ national_id_number: value }); validateField("national_id_number", value); }} placeholder="Enter national ID number"
                           className="h-10 text-sm border-slate-200 bg-slate-100/20 rounded-sm text-gray-900 shadow-sm placeholder:text-gray-400! transition-all hover:border-slate-300 hover:bg-white focus:bg-white focus:border-green-500! focus-visible:ring-4! focus:ring-green-500/10!"
                         />
+                        {fieldErrors.national_id_number && ( <p className="text-red-500 text-xs mt-1"> {fieldErrors.national_id_number} </p>)}
                       </div>
                     </div>
 
@@ -905,9 +856,10 @@ export const Register = () => {
                       </Label>
 
                       <div className="relative group">
-                        <Input value={String(data.phone ?? "")} onChange={(e) => set({ phone: e.target.value })} placeholder="Enter phone number"
+                        <Input value={String(data.phone ?? "")} onChange={(e) => { const value = e.target.value; set({ phone: value }); validateField("phone", value); }} placeholder="Enter phone number"
                           className="h-10 text-sm border-slate-200 bg-slate-100/20 rounded-sm text-gray-900 shadow-sm placeholder:text-gray-400! transition-all hover:border-slate-300 hover:bg-white focus:bg-white focus:border-green-500! focus-visible:ring-4! focus:ring-green-500/10!"
                         />
+                        {fieldErrors.phone && ( <p className="text-red-500 text-xs mt-1"> {fieldErrors.phone} </p>)}
                       </div>
                     </div>
 
@@ -918,9 +870,10 @@ export const Register = () => {
                       </Label>
 
                       <div className="relative group">
-                        <Input type="email" value={String(data.owner_email ?? "")} onChange={(e) => set({ owner_email: e.target.value })} placeholder="Enter email address"
+                        <Input type="email" value={String(data.owner_email ?? "")} onChange={(e) => { const value = e.target.value; set({ owner_email: value }); validateField("owner_email", value); }} placeholder="Enter email address"
                           className="h-10 text-sm border-slate-200 bg-slate-100/20 rounded-sm text-gray-900 shadow-sm placeholder:text-gray-400! transition-all hover:border-slate-300 hover:bg-white focus:bg-white focus:border-green-500! focus-visible:ring-4! focus:ring-green-500/10!"
                         />
+                        {fieldErrors.owner_email && ( <p className="text-red-500 text-xs mt-1"> {fieldErrors.owner_email} </p>)}
                       </div>
                     </div>
 
@@ -931,9 +884,10 @@ export const Register = () => {
                       </Label>
 
                       <div className="relative group">
-                        <Input value={String(data.address ?? "")} onChange={(e) => set({ address: e.target.value })} placeholder="Enter full address"
+                        <Input value={String(data.address ?? "")} onChange={(e) => { const value = e.target.value; set({ address: value }); validateField("address", value); }} placeholder="Enter full address"
                           className="h-10 text-sm border-slate-200 bg-slate-100/20 rounded-sm text-gray-900 shadow-sm placeholder:text-gray-400! transition-all hover:border-slate-300 hover:bg-white focus:bg-white focus:border-green-500! focus-visible:ring-4! focus:ring-green-500/10!"
                         />
+                        {fieldErrors.address && ( <p className="text-red-500 text-xs mt-1"> {fieldErrors.address} </p>)}
                       </div>
                     </div>
                   </div>
@@ -971,7 +925,7 @@ export const Register = () => {
       {
         id: "Pharmacy Incharge",
         title: "Pharmacy Incharge",
-        // validate: validateStep(["council_name", "council_reg_number", "qualification", "license_expirydate", "incharge_license", "appointment_letter_upload", "consent_confirmed",]),
+        validate: validateStep(["council_name", "council_reg_number", "qualification", "license_expirydate", "incharge_license", "appointment_letter_upload", "consent_confirmed",]),
         content: ({ data }) => (          
           <div className="flex-1 max-w-full  px-4">
 
@@ -987,13 +941,6 @@ export const Register = () => {
               {/* Form */}
               <div className="bg-white">
 
-                {/* Card Header */}
-                {/* <div className="px-5 py-3 bg-gradient-to-r from-blue-200 to-emerald-50 overflow-hidden">
-                  <h2 className="text-lg font-bold text-slate-900">
-                    Pharmacy Incharge
-                  </h2>
-                </div> */}
-
                 {/* Form Fields */}
                 <div className="p-5 sm:p-5 lg:p-5">
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -1005,9 +952,10 @@ export const Register = () => {
                       </Label>
 
                       <div className="relative group">
-                        <Input value={String(data.full_name ?? "")} onChange={(e) => set({ full_name: e.target.value })} placeholder="Enter full name"
+                        <Input value={String(data.council_name ?? "")} onChange={(e) => { const value = e.target.value; set({ council_name: value }); validateField("council_name", value); }} placeholder="Enter full name"
                           className="h-10 text-sm border-slate-200 bg-slate-100/20 rounded-sm text-gray-900 shadow-sm placeholder:text-gray-400! transition-all hover:border-slate-300 hover:bg-white focus:bg-white focus:border-green-500! focus-visible:ring-4! focus:ring-green-500/10!"
                         />
+                        {fieldErrors.council_name && ( <p className="text-red-500 text-xs mt-1"> {fieldErrors.council_name} </p>)}
                       </div>
                     </div>
 
@@ -1018,9 +966,10 @@ export const Register = () => {
                       </Label>
 
                       <div className="relative group">
-                        <Input value={String(data.council_reg_number ?? "")} onChange={(e) => set({ council_reg_number: e.target.value })} placeholder="Enter council registration number"
+                        <Input value={String(data.council_reg_number ?? "")} onChange={(e) => { const value = e.target.value; set({ legal_ncouncil_reg_numberame: value }); validateField("council_reg_number", value); }} placeholder="Enter council registration number"
                           className="h-10 text-sm border-slate-200 bg-slate-100/20 rounded-sm text-gray-900 shadow-sm placeholder:text-gray-400! transition-all hover:border-slate-300 hover:bg-white focus:bg-white focus:border-green-500! focus-visible:ring-4! focus:ring-green-500/10!"
                         />
+                        {fieldErrors.council_reg_number && ( <p className="text-red-500 text-xs mt-1"> {fieldErrors.council_reg_number} </p>)}
                       </div>
                     </div>
 
@@ -1031,9 +980,10 @@ export const Register = () => {
                       </Label>
 
                       <div className="relative group">
-                        <Input value={String(data.qualification ?? "")} onChange={(e) => set({ qualification: e.target.value })} placeholder="Enter qualification"
+                        <Input value={String(data.qualification ?? "")} onChange={(e) => { const value = e.target.value; set({ qualification: value }); validateField("qualification", value); }} placeholder="Enter qualification"
                           className="h-10 text-sm border-slate-200 bg-slate-100/20 rounded-sm text-gray-900 shadow-sm placeholder:text-gray-400! transition-all hover:border-slate-300 hover:bg-white focus:bg-white focus:border-green-500! focus-visible:ring-4! focus:ring-green-500/10!"
                         />
+                        {fieldErrors.qualification && ( <p className="text-red-500 text-xs mt-1"> {fieldErrors.qualification} </p>)}
                       </div>
                     </div>
 
@@ -1049,6 +999,7 @@ export const Register = () => {
                             <CustomDatePicker value={String(field.value ?? "")} onChange={(value: string) => { field.onChange(value); set({ license_expirydate: value });}}/>
                           )}
                         />
+                        {fieldErrors.license_expirydate && ( <p className="text-red-500 text-xs mt-1"> {fieldErrors.license_expirydate} </p>)}
                       </div>
                     </div>
 
@@ -1083,9 +1034,10 @@ export const Register = () => {
                       </Label>
 
                       <div className="flex items-center gap-3 p-4 transition-all hover:border-slate-300 hover:bg-white">
-                        <input type="checkbox" checked={Boolean(data.consent_confirmed)} onChange={(e) => set({ consent_confirmed: e.target.checked })}
+                        <input type="checkbox" checked={Boolean(data.consent_confirmed)} onChange={(e) => { const value = e.target.value; set({ consent_confirmed: value }); validateField("consent_confirmed", value); }}
                           className=" text-sm border-slate-200 bg-slate-100/20 rounded-sm text-gray-900 shadow-sm placeholder:text-gray-400! transition-all hover:border-slate-300 hover:bg-white focus:bg-white focus:border-green-500! focus-visible:ring-4! focus:ring-green-500/10!"
                         />
+                        {fieldErrors.consent_confirmed && ( <p className="text-red-500 text-xs mt-1"> {fieldErrors.consent_confirmed} </p>)}
                         <span className="text-sm text-slate-600">
                           I confirm that the information and documents provided are accurate and valid.
                         </span>
@@ -1128,20 +1080,23 @@ export const Register = () => {
               </div>
             ))}
           </Slider>
-
-          <FormWizard ref={wizard} schema={schema} onComplete={(data) => onSubmit(data as Ionboarding)}
-                  classNames={{
-                    root: "flex z-10 relative bottom-20 h-250 sm:h-250 lg:h-165 flex-col w-full mx-auto max-w-400 overflow-hidden bg-white shadow-xl",
-                    stepList: "wizard-step-list flex w-full items-center justify-between gap-3 px-5 py-5 sm:px-3",
-                    step: "wizard-step",
-                    stepActive: "wizard-step-active",
-                    content: "w-full min-w-0 border-0 bg-white",
-                    footer: "mt-auto flex w-full shrink-0 items-center justify-end gap-3 px-5 pb-5 sm:px-5",
-                    backButton: "inline-flex bg-zinc-500 px-8 py-2 text-sm font-semibold text-white shadow-md transition-all duration-200 hover:-translate-y-0.5 hover:bg-slate-600 hover:shadow-md",
-                    nextButton: "inline-flex bg-gradient-to-r from-emerald-500 to-emerald-700 px-8 py-2 text-sm font-semibold text-white shadow-md transition-all duration-200 hover:-translate-y-0.5 hover:from-emerald-600 hover:to-emerald-800 hover:shadow-md",
-                    finishButton: "inline-flex bg-gradient-to-r from-emerald-500 to-emerald-700 px-6 py-2 text-sm font-semibold text-white shadow-md transition-all duration-200 hover:-translate-y-0.5 hover:from-emerald-600 hover:to-emerald-800 hover:shadow-md",
-                  }}
-                />  
+       
+          <div onKeyDownCapture={noArrowSwitch}>
+            <FormWizard ref={wizard} schema={schema} onComplete={(data) => onSubmit(data as Ionboarding)}
+              classNames={{
+              root: "flex z-10 relative bottom-20 h-250 sm:h-250 lg:h-159 flex-col w-full mx-auto max-w-400 overflow-hidden bg-white shadow-xl",
+              stepList: "wizard-step-list flex w-full items-center justify-between gap-3 px-5 py-5 sm:px-3",
+              step: "wizard-step",
+              stepActive: "wizard-step-active",
+              stepIcon: "hidden",
+              content: "w-full min-w-0 border-0 bg-white",
+              footer: "mt-auto flex w-full shrink-0 items-center justify-end gap-3 px-5 pb-5 sm:px-5",
+              backButton: "inline-flex bg-zinc-500 px-8 py-2 text-sm font-semibold text-white shadow-md transition-all duration-200 hover:-translate-y-0.5 hover:bg-slate-600 hover:shadow-md",
+              nextButton: "inline-flex bg-gradient-to-r from-emerald-500 to-emerald-700 px-8 py-2 text-sm font-semibold text-white shadow-md transition-all duration-200 hover:-translate-y-0.5 hover:from-emerald-600 hover:to-emerald-800 hover:shadow-md",
+              finishButton: "inline-flex bg-gradient-to-r from-emerald-500 to-emerald-700 px-6 py-2 text-sm font-semibold text-white shadow-md transition-all duration-200 hover:-translate-y-0.5 hover:from-emerald-600 hover:to-emerald-800 hover:shadow-md",
+              }}
+            /> 
+          </div> 
         </div>
       </div>
   );
