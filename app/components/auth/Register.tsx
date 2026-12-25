@@ -44,49 +44,59 @@ import { Controller } from "react-hook-form";
 export const Register = () => {
   const router = useRouter();
   
-  const [fieldErrors, setFieldErrors] = useState<Registerschema>({});
+  const [fieldErrors, setFieldErrors] = useState<any>({});
 
-  const validateField = async (fieldName: keyof yup.InferType<typeof Registerschema>, value) => {
+  // check and shows message whether fields have valid data or not
+  const validateField = async (fieldName: string, value: any) => {
     try {
       await Registerschema.validateAt(fieldName, { [fieldName]: value,});
-      const formError = { ...fieldErrors };
-      formError[fieldName] = "";
-      setFieldErrors(formError);
+      setFieldErrors((prev: any) => ({...prev,[fieldName]: "",}));
     } catch (error) {
       if (error instanceof yup.ValidationError) {
-        setFieldErrors((prev:unknown) => ({ ...prev, [fieldName]: error.message,}));
+        setFieldErrors((prev: any) => ({
+          ...prev,
+          [fieldName]: error.message,
+        }));
       }
     }
   };
 
-
-  // prevent form form switch with arrow button
-  function noArrowSwitch(e: React.KeyboardEvent) {
-    if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
-      e.stopPropagation();
+  // Check every steps validation
+  const validateStep = (fields: any[]) => ({ data }: any) => {
+    try {
+      Registerschema.pick(fields).validateSync(data, {abortEarly: false});
+      return true;
+    } catch (error) {
+      return false;
     }
-  }
+  };  
 
+  // if user try next without filling fields, required message shows
+  const validateAndContinue = (next: () => void) => {
+    const currentStep = wizard.current?.getCurrentStep() ?? 0;
+    const fields = fieldsStep[currentStep];
+    const data = wizard.current?.getData() ?? {};
+    
+    try {
+      Registerschema.pick(fields).validateSync(data, {abortEarly: false});
+      setFieldErrors({}); next();
+    } catch (error) {
+      if (error instanceof yup.ValidationError) {
+        const newErrors: any = {};
+        const errors = error.inner.length > 0
+          ? error.inner
+          : [error];
 
-  // const validateStep = (fields: (keyof yup.InferType<typeof Registerschema>)[]) => ({ data }: any) => Registerschema.pick(fields).isValidSync(data);
-  
-  const validateStep = (fields: string[]) => {
-    return ({ data }: any) => {
-      let isValid = true;
-
-      fields.forEach((field) => {
-        const value = data[field];
-
-        if (!value) {
-          setFieldErrors((prev) => ({ ...prev, [field]: `${field.replaceAll("_", " ")} is required`, }));
-          isValid = false;
-        } else {
-          setFieldErrors((prev) => ({ ...prev, [field]: "",}));
-        }
-      });
-      return isValid;
-    };
+        errors.forEach((item) => {
+          if (item.path && !newErrors[item.path]) {
+            newErrors[item.path] = item.message;
+          }
+        });
+        setFieldErrors(newErrors);
+      }
+    }
   };
+
   const settings = {
     dots: false,
     infinite: true,
@@ -137,11 +147,90 @@ export const Register = () => {
   //       console.log("Registration error:", error);
   //   }
   // };
+  const [submittedData, setSubmittedData] = useState<Ionboarding | null>(null);
+
+  useEffect(() => {
+    if (submittedData) {
+      console.log("Submitted Registration Data:", submittedData);
+    }
+  }, [submittedData]);
 
   const wizard = useRef<FormWizardMethods>(null);
   const set = (patch: Record<string, unknown>) => wizard.current?.updateData(patch);
 
 
+  const fieldsStep = [
+    // Business Details
+    [
+      "legal_name",
+      "trade_name",
+      "business_type",
+      "email",
+      "permitted_category",
+      "narcotics_permit_number",
+      "website",
+      "organization_logo"
+    ],
+
+    // Registration and Tax
+    [
+      "registration_number",
+      "registration_date",
+      "tax_id_type",
+      "tax_id",
+      "tax_id_type_document",
+      "reg_address",
+      "reg_city",
+      "state",
+      "reg_district",
+      "reg_postal_code"
+    ],
+
+    // Office Address
+    [
+      "op_address_line",
+      "op_city",
+      "op_state",
+      "op_district",
+      "op_postal_code"
+    ],
+
+    // License Details
+    [
+      "license_number",
+      "issuing_authority",
+      "license_type",
+      "license_issue_date",
+      "license_expiry_date",
+      "renewal_status",
+      "license_upload"
+    ],
+
+    // Owner / Director
+    [
+      "full_name",
+      "dob",
+      "document_type",
+      "national_id_number",
+      "phone",
+      "owner_email",
+      "address",
+      "owner_photo",
+      "owner_document"
+    ],
+
+    // Pharmacy Incharge
+    [
+      "council_name",
+      "council_reg_number",
+      "qualification",
+      "license_expirydate",
+      "incharge_license",
+      "appointment_letter_upload",
+      "consent_confirmed"
+    ]
+  ];
+  
     const formInitialData = {
       // Business Details
       legal_name: "",
@@ -210,7 +299,7 @@ export const Register = () => {
       {
         id: "Business",
         title: "Business Details",
-        validate: validateStep([ "legal_name", "trade_name", "email", "website", "business_type","organization_logo", "permitted_category", "narcotics_permit_number",]),
+        validate: validateStep(fieldsStep[0]),
         content: ({ data }) => (
           
           <div className="flex-1 max-w-full px-4">
@@ -274,6 +363,7 @@ export const Register = () => {
                             <option>Public</option>
                             <option>Private</option>
                         </select>
+                        {fieldErrors.business_type && ( <p className="text-red-500 text-xs mt-1"> {fieldErrors.business_type} </p> )}
                       </div>
                     </div>
 
@@ -305,6 +395,7 @@ export const Register = () => {
                             <option>OTC</option>
                             <option>Prescription</option>
                         </select>
+                        {fieldErrors.permitted_category && ( <p className="text-red-500 text-xs mt-1"> {fieldErrors.permitted_category} </p> )}
                       </div>
                     </div>
 
@@ -347,7 +438,8 @@ export const Register = () => {
 
                       <div className="relative group">
                         {/* document image */}
-                        <DocumentUpload selectedFile={data.organization_logo} onFileChange={(file) => set({ organization_logo: file })}/>
+                        <DocumentUpload selectedFile={data.organization_logo} onFileChange={(file) => { set({ organization_logo: file }); validateField("organization_logo", file);}}/>
+                          {fieldErrors.organization_logo && ( <p className="text-red-500 text-xs mt-1"> {fieldErrors.organization_logo} </p> )}
                       </div>
                     </div>
                   </div>
@@ -360,7 +452,7 @@ export const Register = () => {
       {
         id: "registration",
         title: "Registration and Tax",
-        validate: validateStep([ "registration_number", "registration_date", "tax_id_type", "tax_id","tax_id_type_document", "reg_address", "reg_city", "state", "reg_district", "reg_postal_code",]),
+        validate: validateStep(fieldsStep[0]),
         content: ({ data }) => (          
             <div className="flex-1 max-w-full  px-4">
 
@@ -402,9 +494,9 @@ export const Register = () => {
                       </Label>
 
                       <div className="relative group">
-                        <Controller  name="registration_date" control={control}
+                        <Controller name="registration_date" control={control}
                           render={({ field }) => (
-                            <CustomDatePicker value={String(field.value ?? "")} onChange={(value: string) => { field.onChange(value); set({ registration_date: value });}}/>
+                            <CustomDatePicker value={String(field.value ?? "")} onChange={(value: string) => { field.onChange(value); set({ registration_date: value }); validateField("registration_date", value);}}/>
                           )}
                         />
                         {fieldErrors.registration_date && ( <p className="text-red-500 text-xs mt-1"> {fieldErrors.registration_date} </p>)}
@@ -428,6 +520,7 @@ export const Register = () => {
                           <option value={"EIN"}> {/* USA */} EIN </option>
                           <option value={"BN"}> {/* Canada */} BN </option>
                         </select>
+                        {fieldErrors.tax_id_type && ( <p className="text-red-500 text-xs mt-1"> {fieldErrors.tax_id_type} </p> )}
                       </div>
                     </div>
 
@@ -482,7 +575,7 @@ export const Register = () => {
                       </Label>
 
                       <div className="relative group">
-                        <Input id="state" value={String(data.state ?? "")} onChange={(e) => { const value = e.target.value; set({ legal_name: value }); validateField("legal_name", value); }} placeholder="State / Province"
+                        <Input id="state" value={String(data.state ?? "")} onChange={(e) => { const value = e.target.value; set({ state: value }); validateField("state", value); }} placeholder="State / Province"
                           className="h-10 text-sm border-slate-200 bg-slate-100/20 rounded-sm text-gray-900 shadow-sm placeholder:text-gray-400! transition-all hover:border-slate-300 hover:bg-white focus:bg-white focus:border-green-500! focus-visible:ring-4! focus:ring-green-500/10!"
                         />
                         {fieldErrors.state && ( <p className="text-red-500 text-xs mt-1"> {fieldErrors.state} </p>)}
@@ -525,7 +618,8 @@ export const Register = () => {
                       </div>
 
                       <div className="relative group">
-                        <DocumentUpload selectedFile={data.tax_id_type_document} onFileChange={(file) => set({ tax_id_type_document: file }) }/>
+                        <DocumentUpload selectedFile={data.tax_id_type_document} onFileChange={(file) => { set({ tax_id_type_document: file }); validateField("tax_id_type_document", file);}}/>
+                        {fieldErrors.tax_id_type_document && ( <p className="text-red-500 text-xs mt-1"> {fieldErrors.tax_id_type_document} </p> )}
                       </div>
                     </div>
 
@@ -539,7 +633,7 @@ export const Register = () => {
       {
         id: "office-address",
         title: "Office Address",
-        validate: validateStep([ "op_address_line", "op_city", "op_state", "op_district", "op_postal_code",]),
+        validate: validateStep(fieldsStep[0]),
         content: ({ data }) => (          
           <div className="flex-1 max-w-full  px-4">
 
@@ -638,7 +732,7 @@ export const Register = () => {
       {
         id: "license",
         title: "License Details",
-        validate: validateStep([ "license_number", "issuing_authority", "license_type", "license_issue_date", "license_expiry_date", "renewal_status", "certificate","license_upload",]),
+        validate: validateStep(fieldsStep[0]),
         content: ({ data }) => (          
           <div className="flex-1 max-w-full  px-4">
 
@@ -709,7 +803,7 @@ export const Register = () => {
                       <div className="relative group">
                         <Controller name="license_issue_date" control={control}
                           render={({ field }) => (
-                            <CustomDatePicker value={String(field.value ?? "")} onChange={(value: string) => { field.onChange(value); set({ license_issue_date: value });}}/>
+                            <CustomDatePicker value={String(field.value ?? "")} onChange={(value: string) => { field.onChange(value); set({ license_issue_date: value }); validateField("license_issue_date", value);}}/>
                           )}
                         />
                         {fieldErrors.license_issue_date && ( <p className="text-red-500 text-xs mt-1"> {fieldErrors.license_issue_date} </p>)}
@@ -745,7 +839,11 @@ export const Register = () => {
                           <option value="" disabled>
                             Select Renewal Status
                           </option>
+                          <option value="Pending">Pending</option>
+                          <option value="Renewed">Renewed</option>
+                          <option value="Expired">Expired</option>
                         </select>
+                        {fieldErrors.renewal_status && ( <p className="text-red-500 text-xs mt-1"> {fieldErrors.renewal_status} </p> )}
                       </div>
                     </div>
 
@@ -759,7 +857,8 @@ export const Register = () => {
 
                       <div className="relative group">
                         {/* document image */}
-                        <DocumentUpload selectedFile={data.license_upload}  onFileChange={(file) => set({ license_upload: file })}/>
+                        <DocumentUpload selectedFile={data.license_upload}  onFileChange={(file) => { set({ license_upload: file }); validateField("license_upload", file);}}/>
+                        {fieldErrors.license_upload && ( <p className="text-red-500 text-xs mt-1"> {fieldErrors.license_upload} </p> )}
                       </div>
                     </div>
                   </div>
@@ -772,7 +871,7 @@ export const Register = () => {
       {
         id: "owner",
         title: "Owner/Director",
-        validate: validateStep([ "full_name", "dob", "document_type", "national_id_number", "phone", "owner_email", "address", "owner_photo", "upload_document",]),
+        validate: validateStep(fieldsStep[0]),
         content: ({ data }) => (
           <div className="flex-1 max-w-full  px-4">
 
@@ -903,7 +1002,8 @@ export const Register = () => {
 
                   <div className="relative group">
                     {/* document image */}
-                     <DocumentUpload selectedFile={data.owner_photo} onFileChange={(file) => set({ owner_photo: file })}/>
+                     <DocumentUpload selectedFile={data.owner_photo} onFileChange={(file) => { set({ owner_photo: file }); validateField("owner_photo", file);}}/>
+                      {fieldErrors.owner_photo && ( <p className="text-red-500 text-xs mt-1"> {fieldErrors.owner_photo} </p> )}
                   </div>
                 </div>
 
@@ -915,17 +1015,19 @@ export const Register = () => {
 
                   <div className="relative group">
                   {/* document image */}
-                  <DocumentUpload selectedFile={data.owner_document} onFileChange={(file) =>set({ owner_document: file })}/>
+                  <DocumentUpload selectedFile={data.owner_document} onFileChange={(file) => { set({ owner_document: file }); validateField("owner_document", file);}}/>
+                  {fieldErrors.owner_document && ( <p className="text-red-500 text-xs mt-1"> {fieldErrors.owner_document} </p> )}
                 </div>
               </div>
             </div>
           </div>
         ),
       },
+
       {
         id: "Pharmacy Incharge",
         title: "Pharmacy Incharge",
-        validate: validateStep(["council_name", "council_reg_number", "qualification", "license_expirydate", "incharge_license", "appointment_letter_upload", "consent_confirmed",]),
+        validate: validateStep(fieldsStep[0]),
         content: ({ data }) => (          
           <div className="flex-1 max-w-full  px-4">
 
@@ -966,7 +1068,7 @@ export const Register = () => {
                       </Label>
 
                       <div className="relative group">
-                        <Input value={String(data.council_reg_number ?? "")} onChange={(e) => { const value = e.target.value; set({ legal_ncouncil_reg_numberame: value }); validateField("council_reg_number", value); }} placeholder="Enter council registration number"
+                        <Input value={String(data.council_reg_number ?? "")} onChange={(e) => { const value = e.target.value; set({ council_reg_number: value }); validateField("council_reg_number", value); }} placeholder="Enter council registration number"
                           className="h-10 text-sm border-slate-200 bg-slate-100/20 rounded-sm text-gray-900 shadow-sm placeholder:text-gray-400! transition-all hover:border-slate-300 hover:bg-white focus:bg-white focus:border-green-500! focus-visible:ring-4! focus:ring-green-500/10!"
                         />
                         {fieldErrors.council_reg_number && ( <p className="text-red-500 text-xs mt-1"> {fieldErrors.council_reg_number} </p>)}
@@ -996,7 +1098,7 @@ export const Register = () => {
                       <div className="relative group">
                         <Controller name="license_expirydate" control={control}
                           render={({ field }) => (
-                            <CustomDatePicker value={String(field.value ?? "")} onChange={(value: string) => { field.onChange(value); set({ license_expirydate: value });}}/>
+                            <CustomDatePicker value={String(field.value ?? "")} onChange={(value: string) => { field.onChange(value); set({ license_expirydate: value });  validateField("license_expirydate", value);}}/>
                           )}
                         />
                         {fieldErrors.license_expirydate && ( <p className="text-red-500 text-xs mt-1"> {fieldErrors.license_expirydate} </p>)}
@@ -1011,7 +1113,8 @@ export const Register = () => {
 
                       <div className="relative group">
                         {/* document image */}
-                        <DocumentUpload selectedFile={data.incharge_license} onFileChange={(file) => set({ incharge_license: file })}/>
+                        <DocumentUpload selectedFile={data.incharge_license} onFileChange={(file) => { set({ incharge_license: file }); validateField("incharge_license", file);}}/>
+                        {fieldErrors.incharge_license && ( <p className="text-red-500 text-xs mt-1"> {fieldErrors.incharge_license} </p>)}
                       </div>
                     </div>
 
@@ -1023,7 +1126,8 @@ export const Register = () => {
 
                       <div className="relative group">
                         {/* document image */}
-                        <DocumentUpload selectedFile={data.appointment_letter_upload} onFileChange={(file) => set({ appointment_letter_upload: file })}/>
+                        <DocumentUpload selectedFile={data.appointment_letter_upload} onFileChange={(file) => { set({ appointment_letter_upload: file }); validateField("appointment_letter_upload", file);}}/>
+                        {fieldErrors.appointment_letter_upload && ( <p className="text-red-500 text-xs mt-1"> {fieldErrors.appointment_letter_upload} </p>)}
                       </div>
                     </div>
 
@@ -1033,15 +1137,15 @@ export const Register = () => {
                         Consent Confirmed <RequiredField />
                       </Label>
 
-                      <div className="flex items-center gap-3 p-4 transition-all hover:border-slate-300 hover:bg-white">
-                        <input type="checkbox" checked={Boolean(data.consent_confirmed)} onChange={(e) => { const value = e.target.value; set({ consent_confirmed: value }); validateField("consent_confirmed", value); }}
+                      <div className="flex items-center gap-3  transition-all hover:border-slate-300 hover:bg-white">
+                        <input type="checkbox" checked={Boolean(data.consent_confirmed)} onChange={(e) => { const value = e.target.checked; set({ consent_confirmed: value }); validateField("consent_confirmed", value); }}
                           className=" text-sm border-slate-200 bg-slate-100/20 rounded-sm text-gray-900 shadow-sm placeholder:text-gray-400! transition-all hover:border-slate-300 hover:bg-white focus:bg-white focus:border-green-500! focus-visible:ring-4! focus:ring-green-500/10!"
                         />
-                        {fieldErrors.consent_confirmed && ( <p className="text-red-500 text-xs mt-1"> {fieldErrors.consent_confirmed} </p>)}
                         <span className="text-sm text-slate-600">
                           I confirm that the information and documents provided are accurate and valid.
                         </span>
                       </div>
+                        {fieldErrors.consent_confirmed && ( <p className="text-red-500 text-xs mt-1"> {fieldErrors.consent_confirmed} </p>)}
                     </div>
                   </div>
                 </div>
@@ -1081,22 +1185,33 @@ export const Register = () => {
             ))}
           </Slider>
        
-          <div onKeyDownCapture={noArrowSwitch}>
-            <FormWizard ref={wizard} schema={schema} onComplete={(data) => onSubmit(data as Ionboarding)}
-              classNames={{
-              root: "flex z-10 relative bottom-20 h-250 sm:h-250 lg:h-159 flex-col w-full mx-auto max-w-400 overflow-hidden bg-white shadow-xl",
+            <FormWizard ref={wizard} schema={schema} onComplete={(data) => setSubmittedData(data as Ionboarding)}
+
+            nextButtonTemplate={(next) => (
+              <button type="button" onClick={() => validateAndContinue(next)} className="bg-gradient-to-r from-emerald-500 to-emerald-700 px-8 py-2 text-sm font-semibold text-white">
+                Next
+              </button>
+            )}
+
+            finishButtonTemplate={(finish) => (
+              <button type="button" onClick={() => validateAndContinue(finish)} className="bg-gradient-to-r from-emerald-500 to-emerald-700 px-6 py-2 text-sm font-semibold text-white">
+                Finish
+              </button>
+            )}
+
+            classNames={{
+              root: "flex z-10 relative bottom-40 h-250 sm:h-250 lg:h-185 flex-col w-full mx-auto max-w-400 overflow-hidden bg-white shadow-xl",
               stepList: "wizard-step-list flex w-full items-center justify-between gap-3 px-5 py-5 sm:px-3",
               step: "wizard-step",
               stepActive: "wizard-step-active",
               stepIcon: "hidden",
               content: "w-full min-w-0 border-0 bg-white",
               footer: "mt-auto flex w-full shrink-0 items-center justify-end gap-3 px-5 pb-5 sm:px-5",
-              backButton: "inline-flex bg-zinc-500 px-8 py-2 text-sm font-semibold text-white shadow-md transition-all duration-200 hover:-translate-y-0.5 hover:bg-slate-600 hover:shadow-md",
-              nextButton: "inline-flex bg-gradient-to-r from-emerald-500 to-emerald-700 px-8 py-2 text-sm font-semibold text-white shadow-md transition-all duration-200 hover:-translate-y-0.5 hover:from-emerald-600 hover:to-emerald-800 hover:shadow-md",
-              finishButton: "inline-flex bg-gradient-to-r from-emerald-500 to-emerald-700 px-6 py-2 text-sm font-semibold text-white shadow-md transition-all duration-200 hover:-translate-y-0.5 hover:from-emerald-600 hover:to-emerald-800 hover:shadow-md",
-              }}
-            /> 
-          </div> 
+              backButton: "inline-flex bg-zinc-500 px-8 py-2 text-sm font-semibold text-white shadow-md",
+              nextButton: "inline-flex bg-gradient-to-r from-emerald-500 to-emerald-700 px-8 py-2 text-sm font-semibold text-white",
+              finishButton: "inline-flex bg-gradient-to-r from-emerald-500 to-emerald-700 px-6 py-2 text-sm font-semibold text-white",
+            }}
+          />
         </div>
       </div>
   );
