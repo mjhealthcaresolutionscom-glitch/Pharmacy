@@ -6,27 +6,27 @@ import { cva } from "class-variance-authority";
 import { cn } from "../../libs/utils";
 
 const inputVariants = cva(
-  "flex h-10 w-[100%] border rounded-lg px-3 py-2 text-sm disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-0",
+  "h-10 w-full pl-3 rounded-sm  bg-slate-50/70 text-sm text-gray-900 shadow-sm transition-all hover:border-slate-300 hover:bg-white ",
   {
     variants: {
       variant: {
         default:
-          "border-ld bg-transparent text-ld placeholder:text-muted-foreground focus-visible:border-primary focus-visible:ring-0",
+          "border border-slate-200 focus:bg-white focus:border-green-500 focus-visible:ring-4 focus:ring-green-500/10",
 
         gray:
-          "border-gray-300 bg-gray-50 text-gray-900 placeholder-gray-500 focus:border-primary-500 focus:ring-primary-500 focus-visible:ring",
+          "border-gray-300 bg-gray-50 text-gray-900 focus:bg-white focus:border-green-500 focus-visible:ring-4 focus:ring-green-500/10",
 
         info:
-          "border-info bg-info/10 text-info placeholder-info/50 focus:border-info focus:ring-info focus-visible:ring",
+          "focus:bg-white focus:border-green-500 focus-visible:ring-4 focus:ring-green-500/10",
 
         failure:
-          "border-error bg-error/10 text-error placeholder-error/50 focus:border-error focus:ring-error focus-visible:ring",
+          "focus:border-error focus:ring-error focus-visible:ring",
 
         warning:
-          "border-warning bg-warning/10 text-warning placeholder-warning/50 focus:border-warning focus:ring-warning focus-visible:ring",
+          "focus:bg-white focus:border-green-500 focus-visible:ring-4 focus:ring-green-500/10",
 
         success:
-          "border-success bg-success/10 text-success placeholder-success/50 focus:border-success focus:ring-success focus-visible:ring",
+          "focus:bg-white focus:border-green-500 focus-visible:ring-4 focus:ring-green-500/10",
       },
     },
 
@@ -65,7 +65,7 @@ function CustomDatePicker({
           inputVariants({
             variant: error ? "failure" : variant,
           }),
-          className
+          className="relative z-10"
         )}
       />
 

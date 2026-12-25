@@ -26,6 +26,8 @@ import { NextResponse } from "next/server";
 import { useRef } from "react";
 import FormWizard, {
   type FormWizardMethods,
+  composeValidators,
+  zodValidator,
   type FormWizardSchema,
     type WizardData,
 
@@ -35,7 +37,8 @@ import * as yup from "yup";
 import { isAbsolute } from "path";
 import DocumentUpload from "./imageupload";
 import RequiredField from "./requiredField";
-
+import CustomDatePicker from "@/components/medinexus/CustomDatePicker";
+import { Controller } from "react-hook-form";
 
 
 export const Register = () => {
@@ -74,7 +77,7 @@ export const Register = () => {
 
   const dispatch = useDispatch<AppDispatch>();
 
-  const { register, setValue, handleSubmit, formState: { errors }, } = useForm({ resolver: yupResolver(Registerschema), mode: "onChange"});
+  const { control, register, setValue, handleSubmit, formState: { errors }, } = useForm({ resolver: yupResolver(Registerschema), mode: "onChange"});
 
   // Cookie token authentication
   // const onSubmit: SubmitHandler<Ionboarding> = async (data) => {
@@ -103,61 +106,69 @@ export const Register = () => {
     wizard.current?.updateData(patch);
 
 
-  const formInitialData = {
-    // Business Details
-    legal_name: "",
-    business_type: "",
-    trade_name: "",
-    email: "",
-    website: "",
+    const formInitialData = {
+      // Business Details
+      legal_name: "",
+      business_type: "",
+      trade_name: "",
+      email: "",
+      website: "",
+      organization_logo: null as File | null,
 
-    // Registration and Tax
-    registration_number: "",
-    registration_date: "",
-    tax_id_type: "",
-    tax_id: "",
+      // Registration and Tax
+      registration_number: "",
+      registration_date: "",
+      tax_id_type: "",
+      tax_id: "",
+      tax_id_type_document: null as File | null,
 
-    // Registered Address
-    reg_address: "",
-    reg_city: "",
-    state: "",
-    reg_district: "",
-    reg_postal_code: "",
+      // Registered Address
+      reg_address: "",
+      reg_city: "",
+      state: "",
+      reg_district: "",
+      reg_postal_code: "",
 
-    // Office Address
-    op_address_line: "",
-    op_city: "",
-    op_state: "",
-    op_district: "",
-    op_postal_code: "",
+      // Office Address
+      op_address_line: "",
+      op_city: "",
+      op_state: "",
+      op_district: "",
+      op_postal_code: "",
 
-    // License Details
-    license_number: "",
-    issuing_authority: "",
-    license_type: "",
-    license_issue_date: "",
-    license_expiry_date: "",
-    renewal_status: "",
+      // License Details
+      license_number: "",
+      issuing_authority: "",
+      license_type: "",
+      license_issue_date: "",
+      license_expiry_date: "",
+      renewal_status: "",
+      license_upload: null as File | null,
 
-    // Permits
-    permitted_category: "",
-    narcotics_permit_number: "",
+      // Permits
+      permitted_category: "",
+      narcotics_permit_number: "",
 
-    // Owner / Director
-    full_name: "",
-    dob: "",
-    document_type: "",
-    national_id_number: "",
-    phone: "",
-    owner_email: "",
-    address: "",
+      // Owner / Director
+      full_name: "",
+      dob: "",
+      document_type: "",
+      national_id_number: "",
+      phone: "",
+      owner_email: "",
+      address: "",
+      owner_photo: null as File | null,
+      owner_document: null as File | null,
 
-    // Pharmacy Incharge
-    council_reg_number: "",
-    qualification: "",
-    license_expirydate: "",
-    consent_confirmed: false,
-  };
+      // Pharmacy Incharge
+      council_name: "",
+      council_reg_number: "",
+      qualification: "",
+      license_expirydate: "",
+      incharge_license: null as File | null,
+      appointment_letter_upload: null as File | null,
+      consent_confirmed: false,
+    };
 
   const schema: FormWizardSchema = {
     initialData: formInitialData,
@@ -166,22 +177,12 @@ export const Register = () => {
       {
         id: "Business",
         title: "Business Details",
-        // validate: validateStep([ "legal_name", "trade_name", "email", "website", "business_type",]),
+        // validate: validateStep([ "legal_name", "trade_name", "email", "website", "business_type","organization_logo"]),
         content: ({ data }) => (
           
-          <div className="flex-1 overflow-y-auto max-w-full px-4 py-4">
-              
-              {/* Mobile Brand */}
-              <div className="lg:hidden flex items-center gap-3 mb-3">
-                <div className="h-11 w-11 rounded-2xl bg-gradient-to-br from-blue-500 to-indigo-500 flex items-center justify-center shadow-lg shadow-blue-200">
-                  <span className="text-white text-xl font-bold">M</span>
-                </div>
-                  <h2 className="text-xl font-extrabold text-slate-800 tracking-tight">
-                    MediCare
-                  </h2>
-              </div>
+          <div className="flex-1 max-w-full px-4">
 
-              <div className="relative mb-2 overflow-hidden rounded-2xl px-4 py-1 sm:px-4 sm:py-1">
+              <div className="relative overflow-hidden rounded-2xl px-4 sm:px-4">
                 <h1 className="text-sm font-extrabold tracking-tight text-slate-900 sm:text-lg lg:text-xl">
                   Create your account
                 </h1>
@@ -213,9 +214,9 @@ export const Register = () => {
 
                       <div className="relative group">
                         <Input id="legal_name" placeholder="Green Valley Pvt. Ltd."  value={String(data.legal_name ?? "")} onChange={(e) => set({ legal_name: e.target.value })}  
-                          className="h-10 text-sm border-slate-200 bg-slate-100/20 rounded-sm text-gray-900 shadow-sm placeholder:!text-gray-400 transition-all hover:border-slate-300 hover:bg-white focus:bg-white focus:!border-green-500 focus-visible:!ring-4 focus:!ring-green-500/10"
+                          className="h-10 text-sm border-slate-200 bg-slate-100/20 rounded-sm text-gray-900 shadow-sm placeholder:text-gray-400! transition-all hover:border-slate-300 hover:bg-white focus:bg-white focus:border-green-500! focus-visible:ring-4! focus:ring-green-500/10!"
                         />
-                        {errors.legal_name?.message && (<p className="!text-red-500 text-xs mt-1">{errors.legal_name.message}</p>)}
+                        {errors.legal_name?.message && (<p className="text-red-500! text-xs mt-1">{errors.legal_name.message}</p>)}
 
                       </div>
                     </div>
@@ -246,8 +247,7 @@ export const Register = () => {
 
                       <div className="relative group">
                         <Input id="trade_name" value={String(data.trade_name ?? "")} onChange={(e) => set({ trade_name: e.target.value })} placeholder="Green Valley"
-                          className="h-10 text-sm border-slate-200 bg-slate-100/20 rounded-sm text-gray-900 shadow-sm placeholder:!text-gray-400 transition-all hover:border-slate-300 hover:bg-white focus:bg-white focus:!border-green-500 focus-visible:!ring-4 focus:!ring-green-500/10"
-
+                          className="h-10 text-sm border-slate-200 bg-slate-100/20 rounded-sm text-gray-900 shadow-sm placeholder:text-gray-400! transition-all hover:border-slate-300 hover:bg-white focus:bg-white focus:border-green-500! focus-visible:ring-4! focus:ring-green-500/10!"
                         />
                       </div>
                     </div>
@@ -260,7 +260,7 @@ export const Register = () => {
 
                       <div className="relative group">
                         <Input id="business_email" type="email" value={String(data.email ?? "")} onChange={(e) => set({ email: e.target.value })} placeholder="name@company.com"
-                          className="h-10 text-sm border-slate-200 bg-slate-100/20 rounded-sm text-gray-900 shadow-sm placeholder:!text-gray-400 transition-all hover:border-slate-300 hover:bg-white focus:bg-white focus:!border-green-500 focus-visible:!ring-4 focus:!ring-green-500/10"
+                          className="h-10 text-sm border-slate-200 bg-slate-100/20 rounded-sm text-gray-900 shadow-sm placeholder:text-gray-400! transition-all hover:border-slate-300 hover:bg-white focus:bg-white focus:border-green-500! focus-visible:ring-4! focus:ring-green-500/10!"
                         />
                       </div>
                     </div>
@@ -275,8 +275,21 @@ export const Register = () => {
 
                       <div className="relative group">
                         <Input id="website" type="url" value={String(data.website ?? "")} onChange={(e) => set({ website: e.target.value })} placeholder="https://www.yourorganization.com"
-                          className="h-10 text-sm border-slate-200 bg-slate-100/20 rounded-sm text-gray-900 shadow-sm placeholder:!text-gray-400 transition-all hover:border-slate-300 hover:bg-white focus:bg-white focus:!border-green-500 focus-visible:!ring-4 focus:!ring-green-500/10"
+                          className="h-10 text-sm border-slate-200 bg-slate-100/20 rounded-sm text-gray-900 shadow-sm placeholder:text-gray-400! transition-all hover:border-slate-300 hover:bg-white focus:bg-white focus:border-green-500! focus-visible:ring-4! focus:ring-green-500/10!"
                         />
+                      </div>
+                    </div>
+
+                    <div className="flex flex-col gap-2 sm:col-span-2">
+                      <div className="flex items-center justify-between gap-2">
+                        <Label htmlFor="website" className="text-[13px] font-semibold text-slate-700">
+                          Organization Logo <RequiredField />
+                        </Label>
+                      </div>
+
+                      <div className="relative group">
+                        {/* document image */}
+                        <DocumentUpload selectedFile={data.organization_logo} onFileChange={(file) => set({ organization_logo: file })}/>
                       </div>
                     </div>
                   </div>
@@ -289,22 +302,11 @@ export const Register = () => {
       {
         id: "registration",
         title: "Registration and Tax",
-        // validate: validateStep([ "registration_number", "registration_date", "tax_id_type", "tax_id",]),
+        // validate: validateStep([ "registration_number", "registration_date", "tax_id_type", "tax_id","tax_id_type_document"]),
         content: ({ data }) => (          
-            <div className="flex-1 overflow-y-auto max-w-[100%]  px-4 py-4">
+            <div className="flex-1 max-w-full  px-4">
 
-
-              {/* Mobile Brand */}
-              <div className="lg:hidden flex items-center gap-3 mb-3">
-                <div className="h-11 w-11 rounded-2xl bg-gradient-to-br from-blue-500 to-indigo-500 flex items-center justify-center shadow-lg shadow-blue-200">
-                  <span className="text-white text-xl font-bold">M</span>
-                </div>
-                  <h2 className="text-xl font-extrabold text-slate-800 tracking-tight">
-                    MediCare
-                  </h2>
-              </div>
-
-              <div className="relative mb-2 overflow-hidden rounded-2xl bg-gradient-to-br from-white/10 via-white to-blue-20/10 px-4 py-1 sm:px-4 sm:py-1">
+              <div className="relative bg-linear-to-br from-white/10 via-white to-blue-20/10 px-4 sm:px-4">
                 <h1 className="text-sm font-extrabold tracking-tight text-slate-900 sm:text-lg lg:text-xl">
                   Create your account
                 </h1>
@@ -314,7 +316,7 @@ export const Register = () => {
               </div>
 
               {/* Form */}
-              <div className="bg-white rounded-3xl overflow-hidden">
+              <div className="bg-white">
 
                 {/* Card Header */}
                 {/* <div className="px-5 py-3 bg-gradient-to-r from-blue-200 to-emerald-50 overflow-hidden">
@@ -334,10 +336,9 @@ export const Register = () => {
                       </Label>
 
                       <div className="relative group">
-                        {/* logo here */}
 
                         <Input value={String(data.registration_number ?? "")} onChange={(e) => set({ registration_number: e.target.value })} placeholder="123457/078/079"
-                          className="h-10 text-sm border-slate-200 bg-slate-100/20 rounded-sm text-gray-900 shadow-sm placeholder:!text-gray-400 transition-all hover:border-slate-300 hover:bg-white focus:bg-white focus:!border-green-500 focus-visible:!ring-4 focus:!ring-green-500/10"
+                          className="h-10 text-sm border-slate-200 bg-slate-100/20 rounded-sm text-gray-900 shadow-sm placeholder:text-gray-400! transition-all hover:border-slate-300 hover:bg-white focus:bg-white focus:border-green-500! focus-visible:ring-4! focus:ring-green-500/10!"
                         />
                       </div>
                     </div>
@@ -349,11 +350,14 @@ export const Register = () => {
                       </Label>
 
                       <div className="relative group">
-                        {/* Logo here */}
-
-                        <Input id="registration_date" type="date" value={String(data.registration_date ?? "")} onChange={(e) => set({ registration_date: e.target.value })}
-                          className="h-10 text-sm border-slate-200 bg-slate-100/20 rounded-sm text-gray-900 shadow-sm placeholder:!text-gray-400 transition-all hover:border-slate-300 hover:bg-white focus:bg-white focus:!border-green-500 focus-visible:!ring-4 focus:!ring-green-500/10"
+                        <Controller name="registration_date" control={control}
+                          render={({ field }) => (
+                            <CustomDatePicker value={String(field.value ?? "")} onChange={(value: string) => { field.onChange(value); set({ registration_date: value });}}/>
+                          )}
                         />
+                        {/* <Input id="registration_date" type="date" value={String(data.registration_date ?? "")} onChange={(e) => set({ registration_date: e.target.value })}
+                          className="h-10 text-sm border-slate-200 bg-slate-100/20 rounded-sm text-gray-900 shadow-sm placeholder:!text-gray-400 transition-all hover:border-slate-300 hover:bg-white focus:bg-white focus:!border-green-500 focus-visible:!ring-4 focus:!ring-green-500/10"
+                        /> */}
                       </div>
                     </div>
 
@@ -368,11 +372,11 @@ export const Register = () => {
                           className="h-10 w-full pl-3 rounded-sm border border-slate-200 bg-slate-50/70 text-sm text-gray-900 shadow-sm transition-all hover:border-slate-300 hover:bg-white focus:bg-white focus:border-green-500 focus-visible:ring-4 focus:ring-green-500/10"
                         >
                           <option disabled> Select Tax ID Type </option>
-                          <option> {/* Nepal */} Pan Card </option>
-                          <option> {/* India */} GSTIN </option>
-                          <option> {/* Australia */} ABN </option>
-                          <option> {/* USA */} EIN </option>
-                          <option> {/* Canada */} BN </option>
+                          <option value={"Pan Card"}> {/* Nepal */} Pan Card </option>
+                          <option value={"GSTIN"}> {/* India */} GSTIN </option>
+                          <option value={"ABN"}> {/* Australia */} ABN </option>
+                          <option value={"EIN"}> {/* USA */} EIN </option>
+                          <option value={"BN"}> {/* Canada */} BN </option>
                         </select>
                       </div>
                     </div>
@@ -387,8 +391,21 @@ export const Register = () => {
                         {/* Logo here */}
 
                         <Input id="tax_id" value={String(data.tax_id ?? "")} onChange={(e) => set({ tax_id: e.target.value })} placeholder="601234567" 
-                          className="h-10 text-sm border-slate-200 bg-slate-100/20 rounded-sm text-gray-900 shadow-sm placeholder:!text-gray-400 transition-all hover:border-slate-300 hover:bg-white focus:bg-white focus:!border-green-500 focus-visible:!ring-4 focus:!ring-green-500/10"
+                          className="h-10 text-sm border-slate-200 bg-slate-100/20 rounded-sm text-gray-900 shadow-sm placeholder:text-gray-400! transition-all hover:border-slate-300 hover:bg-white focus:bg-white focus:border-green-500! focus-visible:ring-4! focus:ring-green-500/10!"
                         />
+                      </div>
+                    </div>
+
+                    <div className="flex flex-col gap-2 sm:col-span-2">
+                      <div className="flex items-center justify-between gap-2">
+                        <Label htmlFor="website" className="text-[13px] font-semibold text-slate-700">
+                          {data.tax_id_type ? `${data.tax_id_type} document` : "Upload Document"} <RequiredField />
+                        </Label>
+                      </div>
+
+                      <div className="relative group">
+                        {/* document image */}
+                        <DocumentUpload selectedFile={data.tax_id_type_document} onFileChange={(file) => set({ tax_id_type_document: file }) }/>
                       </div>
                     </div>
                   </div>
@@ -403,18 +420,9 @@ export const Register = () => {
         title: "Registered Address",
         // validate: validateStep([ "reg_address", "reg_city", "state", "reg_district", "reg_postal_code",]),
         content: ({ data }) => (
-          <div className="flex-1 overflow-y-auto max-w-[100%]  px-4 py-4">
-              {/* Mobile Brand */}
-              <div className="lg:hidden flex items-center gap-3 mb-3">
-                <div className="h-11 w-11 rounded-2xl bg-gradient-to-br from-blue-500 to-indigo-500 flex items-center justify-center shadow-lg shadow-blue-200">
-                  <span className="text-white text-xl font-bold">M</span>
-                </div>
-                  <h2 className="text-xl font-extrabold text-slate-800 tracking-tight">
-                    MediCare
-                  </h2>
-              </div>
+          <div className="flex-1 max-w-full px-4">
 
-              <div className="relative mb-2 overflow-hidden rounded-2xl bg-gradient-to-br from-white/10 via-white to-blue-20/10 px-4 py-1 sm:px-4 sm:py-1">
+              <div className="relative rounded-2xl bg-linear-to-br from-white/10 via-white to-blue-20/10 px-4 sm:px-4">
                 <h1 className="text-sm font-extrabold tracking-tight text-slate-900 sm:text-lg lg:text-xl">
                   Create your account
                 </h1>
@@ -424,7 +432,7 @@ export const Register = () => {
               </div>
 
               {/* Form */}
-              <div className="bg-white rounded-3xl overflow-hidden">
+              <div className="bg-white">
 
                 {/* Card Header */}
                 {/* <div className="px-5 py-3 bg-gradient-to-r from-blue-200 to-emerald-50 overflow-hidden">
@@ -445,7 +453,7 @@ export const Register = () => {
 
                       <div className="relative group">
                         <Input value={String(data.reg_address ?? "")} onChange={(e) => set({ reg_address: e.target.value })} placeholder="Street address"
-                          className="h-10 text-sm border-slate-200 bg-slate-100/20 rounded-sm text-gray-900 shadow-sm placeholder:!text-gray-400 transition-all hover:border-slate-300 hover:bg-white focus:bg-white focus:!border-green-500 focus-visible:!ring-4 focus:!ring-green-500/10"
+                          className="h-10 text-sm border-slate-200 bg-slate-100/20 rounded-sm text-gray-900 shadow-sm placeholder:text-gray-400! transition-all hover:border-slate-300 hover:bg-white focus:bg-white focus:border-green-500! focus-visible:ring-4! focus:ring-green-500/10!"
                         />
                       </div>
                     </div>
@@ -458,7 +466,7 @@ export const Register = () => {
 
                       <div className="relative group">
                         <Input value={String(data.reg_city ?? "")} onChange={(e) => set({ reg_city: e.target.value })} placeholder="Kathmandu"
-                          className="h-10 text-sm border-slate-200 bg-slate-100/20 rounded-sm text-gray-900 shadow-sm placeholder:!text-gray-400 transition-all hover:border-slate-300 hover:bg-white focus:bg-white focus:!border-green-500 focus-visible:!ring-4 focus:!ring-green-500/10"
+                          className="h-10 text-sm border-slate-200 bg-slate-100/20 rounded-sm text-gray-900 shadow-sm placeholder:text-gray-400! transition-all hover:border-slate-300 hover:bg-white focus:bg-white focus:border-green-500! focus-visible:ring-4! focus:ring-green-500/10!"
                         />
                       </div>
                     </div>
@@ -471,7 +479,7 @@ export const Register = () => {
 
                       <div className="relative group">
                         <Input value={String(data.state ?? "")} onChange={(e) => set({ state: e.target.value })} placeholder="State / Province"
-                          className="h-10 text-sm border-slate-200 bg-slate-100/20 rounded-sm text-gray-900 shadow-sm placeholder:!text-gray-400 transition-all hover:border-slate-300 hover:bg-white focus:bg-white focus:!border-green-500 focus-visible:!ring-4 focus:!ring-green-500/10"
+                          className="h-10 text-sm border-slate-200 bg-slate-100/20 rounded-sm text-gray-900 shadow-sm placeholder:text-gray-400! transition-all hover:border-slate-300 hover:bg-white focus:bg-white focus:border-green-500! focus-visible:ring-4! focus:ring-green-500/10!"
                         />
                       </div>
                     </div>
@@ -484,7 +492,7 @@ export const Register = () => {
 
                       <div className="relative group">
                         <Input value={String(data.reg_district ?? "")} onChange={(e) => set({ reg_district: e.target.value })} placeholder="Kathmandu"
-                          className="h-10 text-sm border-slate-200 bg-slate-100/20 rounded-sm text-gray-900 shadow-sm placeholder:!text-gray-400 transition-all hover:border-slate-300 hover:bg-white focus:bg-white focus:!border-green-500 focus-visible:!ring-4 focus:!ring-green-500/10"
+                          className="h-10 text-sm border-slate-200 bg-slate-100/20 rounded-sm text-gray-900 shadow-sm placeholder:text-gray-400! transition-all hover:border-slate-300 hover:bg-white focus:bg-white focus:border-green-500! focus-visible:ring-4! focus:ring-green-500/10!"
                         />
                       </div>
                     </div>
@@ -497,7 +505,7 @@ export const Register = () => {
 
                       <div className="relative group">
                         <Input value={String(data.reg_postal_code ?? "")} onChange={(e) => set({ reg_postal_code: e.target.value })} placeholder="000000"
-                          className="h-10 text-sm border-slate-200 bg-slate-100/20 rounded-sm text-gray-900 shadow-sm placeholder:!text-gray-400 transition-all hover:border-slate-300 hover:bg-white focus:bg-white focus:!border-green-500 focus-visible:!ring-4 focus:!ring-green-500/10"
+                          className="h-10 text-sm border-slate-200 bg-slate-100/20 rounded-sm text-gray-900 shadow-sm placeholder:text-gray-400! transition-all hover:border-slate-300 hover:bg-white focus:bg-white focus:border-green-500! focus-visible:ring-4! focus:ring-green-500/10!"
                         />
                       </div>
                     </div>
@@ -512,18 +520,9 @@ export const Register = () => {
         title: "Office Address",
         // validate: validateStep([ "op_address_line", "op_city", "op_state", "op_district", "op_postal_code",]),
         content: ({ data }) => (          
-          <div className="flex-1 overflow-y-auto max-w-[100%]  px-4 py-4">
-              {/* Mobile Brand */}
-              <div className="lg:hidden flex items-center gap-3 mb-3">
-                <div className="h-11 w-11 rounded-2xl bg-gradient-to-br from-blue-500 to-indigo-500 flex items-center justify-center shadow-lg shadow-blue-200">
-                  <span className="text-white text-xl font-bold">M</span>
-                </div>
-                  <h2 className="text-xl font-extrabold text-slate-800 tracking-tight">
-                    MediCare
-                  </h2>
-              </div>
+          <div className="flex-1 max-w-full  px-4">
 
-              <div className="relative mb-2 overflow-hidden rounded-2xl bg-gradient-to-br from-white/10 via-white to-blue-20/10 px-4 py-1 sm:px-4 sm:py-1">
+              <div className="relative overflow-hidden bg-linear-to-br from-white/10 via-white to-blue-20/10 px-4 sm:px-4">
                 <h1 className="text-sm font-extrabold tracking-tight text-slate-900 sm:text-lg lg:text-xl">
                   Create your account
                 </h1>
@@ -533,7 +532,7 @@ export const Register = () => {
               </div>
 
               {/* Form */}
-              <div className="bg-white rounded-3xl overflow-hidden">
+              <div className="bg-white">
 
                 {/* Card Header */}
                 {/* <div className="px-5 py-3 bg-gradient-to-r from-blue-200 to-emerald-50 overflow-hidden">
@@ -554,7 +553,7 @@ export const Register = () => {
 
                       <div className="relative group">
                         <Input value={String(data.op_address_line ?? "")} onChange={(e) => set({ op_address_line: e.target.value })} placeholder="Street address"
-                          className="h-10 text-sm border-slate-200 bg-slate-100/20 rounded-sm text-gray-900 shadow-sm placeholder:!text-gray-400 transition-all hover:border-slate-300 hover:bg-white focus:bg-white focus:!border-green-500 focus-visible:!ring-4 focus:!ring-green-500/10"
+                          className="h-10 text-sm border-slate-200 bg-slate-100/20 rounded-sm text-gray-900 shadow-sm placeholder:text-gray-400! transition-all hover:border-slate-300 hover:bg-white focus:bg-white focus:border-green-500! focus-visible:ring-4! focus:ring-green-500/10!"
                         />
                       </div>
                     </div>
@@ -567,7 +566,7 @@ export const Register = () => {
 
                       <div className="relative group">
                         <Input value={String(data.op_city ?? "")} onChange={(e) => set({ op_city: e.target.value })} placeholder="Kathmandu"
-                          className="h-10 text-sm border-slate-200 bg-slate-100/20 rounded-sm text-gray-900 shadow-sm placeholder:!text-gray-400 transition-all hover:border-slate-300 hover:bg-white focus:bg-white focus:!border-green-500 focus-visible:!ring-4 focus:!ring-green-500/10"
+                          className="h-10 text-sm border-slate-200 bg-slate-100/20 rounded-sm text-gray-900 shadow-sm placeholder:text-gray-400! transition-all hover:border-slate-300 hover:bg-white focus:bg-white focus:border-green-500! focus-visible:ring-4! focus:ring-green-500/10!"
                         />
                       </div>
                     </div>
@@ -580,7 +579,7 @@ export const Register = () => {
 
                       <div className="relative group">
                         <Input value={String(data.op_state ?? "")} onChange={(e) => set({ op_state: e.target.value })} placeholder="State / Province"
-                          className="h-10 text-sm border-slate-200 bg-slate-100/20 rounded-sm text-gray-900 shadow-sm placeholder:!text-gray-400 transition-all hover:border-slate-300 hover:bg-white focus:bg-white focus:!border-green-500 focus-visible:!ring-4 focus:!ring-green-500/10"
+                          className="h-10 text-sm border-slate-200 bg-slate-100/20 rounded-sm text-gray-900 shadow-sm placeholder:text-gray-400! transition-all hover:border-slate-300 hover:bg-white focus:bg-white focus:border-green-500! focus-visible:ring-4! focus:ring-green-500/10!"
                         />
                       </div>
                     </div>
@@ -593,7 +592,7 @@ export const Register = () => {
 
                       <div className="relative group">
                         <Input value={String(data.op_district ?? "")} onChange={(e) => set({ op_district: e.target.value })} placeholder="Kathmandu"
-                          className="h-10 text-sm border-slate-200 bg-slate-100/20 rounded-sm text-gray-900 shadow-sm placeholder:!text-gray-400 transition-all hover:border-slate-300 hover:bg-white focus:bg-white focus:!border-green-500 focus-visible:!ring-4 focus:!ring-green-500/10"
+                          className="h-10 text-sm border-slate-200 bg-slate-100/20 rounded-sm text-gray-900 shadow-sm placeholder:text-gray-400! transition-all hover:border-slate-300 hover:bg-white focus:bg-white focus:border-green-500! focus-visible:ring-4! focus:ring-green-500/10!"
                         />
                       </div>
                     </div>
@@ -606,7 +605,7 @@ export const Register = () => {
 
                       <div className="relative group">
                         <Input value={String(data.op_postal_code ?? "")} onChange={(e) => set({ op_postal_code: e.target.value })} placeholder="000000"
-                          className="h-10 text-sm border-slate-200 bg-slate-100/20 rounded-sm text-gray-900 shadow-sm placeholder:!text-gray-400 transition-all hover:border-slate-300 hover:bg-white focus:bg-white focus:!border-green-500 focus-visible:!ring-4 focus:!ring-green-500/10"
+                          className="h-10 text-sm border-slate-200 bg-slate-100/20 rounded-sm text-gray-900 shadow-sm placeholder:text-gray-400! transition-all hover:border-slate-300 hover:bg-white focus:bg-white focus:border-green-500! focus-visible:ring-4! focus:ring-green-500/10!"
                         />
                       </div>
                     </div>
@@ -620,20 +619,11 @@ export const Register = () => {
       {
         id: "license",
         title: "License Details",
-        // validate: validateStep([ "license_number", "issuing_authority", "license_type", "license_issue_date", "license_expiry_date", "renewal_status", "certificate",]),
+        // validate: validateStep([ "license_number", "issuing_authority", "license_type", "license_issue_date", "license_expiry_date", "renewal_status", "certificate","license_upload",]),
         content: ({ data }) => (          
-          <div className="flex-1 overflow-y-auto max-w-[100%]  px-4 py-4">
-              {/* Mobile Brand */}
-              <div className="lg:hidden flex items-center gap-3 mb-3">
-                <div className="h-11 w-11 rounded-2xl bg-gradient-to-br from-blue-500 to-indigo-500 flex items-center justify-center shadow-lg shadow-blue-200">
-                  <span className="text-white text-xl font-bold">M</span>
-                </div>
-                  <h2 className="text-xl font-extrabold text-slate-800 tracking-tight">
-                    MediCare
-                  </h2>
-              </div>
+          <div className="flex-1 max-w-full  px-4">
 
-              <div className="relative mb-2 overflow-hidden rounded-2xl bg-gradient-to-br from-white/10 via-white to-blue-20/10 px-4 py-1 sm:px-4 sm:py-1">
+              <div className="relative bg-liear-to-br from-white/10 via-white to-blue-20/10 px-4 sm:px-4">
                 <h1 className="text-sm font-extrabold tracking-tight text-slate-900 sm:text-lg lg:text-xl">
                   Create your account
                 </h1>
@@ -643,7 +633,7 @@ export const Register = () => {
               </div>
 
               {/* Form */}
-              <div className="bg-white rounded-3xl overflow-hidden">
+              <div className="bg-white">
 
                 {/* Card Header */}
                 {/* <div className="px-5 py-3 bg-gradient-to-r from-blue-200 to-emerald-50 overflow-hidden">
@@ -664,7 +654,7 @@ export const Register = () => {
 
                       <div className="relative group">
                         <Input value={String(data.license_number ?? "")} onChange={(e) => set({ license_number: e.target.value })} placeholder="Enter license number"
-                          className="h-10 text-sm border-slate-200 bg-slate-100/20 rounded-sm text-gray-900 shadow-sm placeholder:!text-gray-400 transition-all hover:border-slate-300 hover:bg-white focus:bg-white focus:!border-green-500 focus-visible:!ring-4 focus:!ring-green-500/10"
+                          className="h-10 text-sm border-slate-200 bg-slate-100/20 rounded-sm text-gray-900 shadow-sm placeholder:text-gray-400! transition-all hover:border-slate-300 hover:bg-white focus:bg-white focus:border-green-500! focus-visible:ring-4! focus:ring-green-500/10!"
                         />
                       </div>
                     </div>
@@ -677,7 +667,7 @@ export const Register = () => {
 
                       <div className="relative group">
                         <Input value={String(data.issuing_authority ?? "")} onChange={(e) => set({ issuing_authority: e.target.value })} placeholder="Enter issuing authority"
-                          className="h-10 text-sm border-slate-200 bg-slate-100/20 rounded-sm text-gray-900 shadow-sm placeholder:!text-gray-400 transition-all hover:border-slate-300 hover:bg-white focus:bg-white focus:!border-green-500 focus-visible:!ring-4 focus:!ring-green-500/10"
+                          className="h-10 text-sm border-slate-200 bg-slate-100/20 rounded-sm text-gray-900 shadow-sm placeholder:text-gray-400! transition-all hover:border-slate-300 hover:bg-white focus:bg-white focus:border-green-500! focus-visible:ring-4! focus:ring-green-500/10!"
                         />
                       </div>
                     </div>
@@ -690,7 +680,7 @@ export const Register = () => {
 
                       <div className="relative group">
                         <Input value={String(data.license_type ?? "")} onChange={(e) => set({ license_type: e.target.value })} placeholder="Enter license type"
-                          className="h-10 text-sm border-slate-200 bg-slate-100/20 rounded-sm text-gray-900 shadow-sm placeholder:!text-gray-400 transition-all hover:border-slate-300 hover:bg-white focus:bg-white focus:!border-green-500 focus-visible:!ring-4 focus:!ring-green-500/10"
+                          className="h-10 text-sm border-slate-200 bg-slate-100/20 rounded-sm text-gray-900 shadow-sm placeholder:text-gray-400! transition-all hover:border-slate-300 hover:bg-white focus:bg-white focus:border-green-500! focus-visible:ring-4! focus:ring-green-500/10!"
                         />
                       </div>
                     </div>
@@ -702,8 +692,10 @@ export const Register = () => {
                       </Label>
 
                       <div className="relative group">
-                        <Input type="date" value={String(data.license_issue_date ?? "")} onChange={(e) => set({ license_issue_date: e.target.value })}
-                          className="h-10 text-sm border-slate-200 bg-slate-100/20 rounded-sm text-gray-900 shadow-sm placeholder:!text-gray-400 transition-all hover:border-slate-300 hover:bg-white focus:bg-white focus:!border-green-500 focus-visible:!ring-4 focus:!ring-green-500/10"
+                        <Controller name="license_issue_date" control={control}
+                          render={({ field }) => (
+                            <CustomDatePicker value={String(field.value ?? "")} onChange={(value: string) => { field.onChange(value); set({ license_issue_date: value });}}/>
+                          )}
                         />
                       </div>
                     </div>
@@ -715,8 +707,10 @@ export const Register = () => {
                       </Label>
 
                       <div className="relative group">
-                        <Input type="date" value={String(data.license_expiry_date ?? "")} onChange={(e) => set({ license_expiry_date: e.target.value })}
-                          className="h-10 text-sm border-slate-200 bg-slate-100/20 rounded-sm text-gray-900 shadow-sm placeholder:!text-gray-400 transition-all hover:border-slate-300 hover:bg-white focus:bg-white focus:!border-green-500 focus-visible:!ring-4 focus:!ring-green-500/10"
+                        <Controller name="license_expiry_date" control={control}
+                          render={({ field }) => (
+                            <CustomDatePicker value={String(field.value ?? "")} onChange={(value: string) => { field.onChange(value); set({ license_expiry_date: value });}}/>
+                          )}
                         />
                       </div>
                     </div>
@@ -748,7 +742,7 @@ export const Register = () => {
 
                       <div className="relative group">
                         {/* document image */}
-                        <DocumentUpload/>
+                        <DocumentUpload selectedFile={data.license_upload}  onFileChange={(file) => set({ license_upload: file })}/>
                       </div>
                     </div>
                   </div>
@@ -762,18 +756,9 @@ export const Register = () => {
         title: "Permits & Permitted Categories",
         // validate: validateStep([ "permitted_category", "narcotics_permit_number",]),
         content: ({ data }) => (          
-          <div className="flex-1 overflow-y-auto max-w-[100%]  px-4 py-4">
-              {/* Mobile Brand */}
-              <div className="lg:hidden flex items-center gap-3 mb-3">
-                <div className="h-11 w-11 rounded-2xl bg-gradient-to-br from-blue-500 to-indigo-500 flex items-center justify-center shadow-lg shadow-blue-200">
-                  <span className="text-white text-xl font-bold">M</span>
-                </div>
-                  <h2 className="text-xl font-extrabold text-slate-800 tracking-tight">
-                    MediCare
-                  </h2>
-              </div>
+          <div className="flex-1 max-w-full px-4">
 
-              <div className="relative mb-2 overflow-hidden rounded-2xl bg-gradient-to-br from-white/10 via-white to-blue-20/10 px-4 py-1 sm:px-4 sm:py-1">
+              <div className="relative bg-linear-to-br from-white/10 via-white to-blue-20/10 px-4 sm:px-4">
                 <h1 className="text-sm font-extrabold tracking-tight text-slate-900 sm:text-lg lg:text-xl">
                   Create your account
                 </h1>
@@ -783,7 +768,7 @@ export const Register = () => {
               </div>
 
               {/* Form */}
-              <div className="bg-white rounded-3xl overflow-hidden">
+              <div className="bg-white">
 
                 {/* Card Header */}
                 {/* <div className="px-5 py-3 bg-gradient-to-r from-blue-200 to-emerald-50 overflow-hidden">
@@ -804,7 +789,7 @@ export const Register = () => {
 
                       <div className="relative group">
                         <Input value={String(data.permitted_category ?? "")} onChange={(e) => set({ permitted_category: e.target.value })} placeholder="Enter permitted category"
-                          className="h-10 text-sm border-slate-200 bg-slate-100/20 rounded-sm text-gray-900 shadow-sm placeholder:!text-gray-400 transition-all hover:border-slate-300 hover:bg-white focus:bg-white focus:!border-green-500 focus-visible:!ring-4 focus:!ring-green-500/10"
+                          className="h-10 text-sm border-slate-200 bg-slate-100/20 rounded-sm text-gray-900 shadow-sm placeholder:text-gray-400! transition-all hover:border-slate-300 hover:bg-white focus:bg-white focus:border-green-500! focus-visible:ring-4! focus:ring-green-500/10!"
                         />
                       </div>
                     </div>
@@ -817,7 +802,7 @@ export const Register = () => {
 
                       <div className="relative group">
                         <Input value={String(data.narcotics_permit_number ?? "")} onChange={(e) => set({ narcotics_permit_number: e.target.value })} placeholder="Enter narcotics permit number"
-                          className="h-10 text-sm border-slate-200 bg-slate-100/20 rounded-sm text-gray-900 shadow-sm placeholder:!text-gray-400 transition-all hover:border-slate-300 hover:bg-white focus:bg-white focus:!border-green-500 focus-visible:!ring-4 focus:!ring-green-500/10"
+                          className="h-10 text-sm border-slate-200 bg-slate-100/20 rounded-sm text-gray-900 shadow-sm placeholder:text-gray-400! transition-all hover:border-slate-300 hover:bg-white focus:bg-white focus:border-green-500! focus-visible:ring-4! focus:ring-green-500/10!"
                         />
                       </div>
                     </div>
@@ -832,18 +817,9 @@ export const Register = () => {
         title: "Owner/Director",
         // validate: validateStep([ "full_name", "dob", "document_type", "national_id_number", "phone", "owner_email", "address", "owner_photo", "upload_document",]),
         content: ({ data }) => (
-          <div className="flex-1 overflow-y-auto max-w-[100%]  px-4 py-4">
-              {/* Mobile Brand */}
-              <div className="lg:hidden flex items-center gap-3 mb-3">
-                <div className="h-11 w-11 rounded-2xl bg-gradient-to-br from-blue-500 to-indigo-500 flex items-center justify-center shadow-lg shadow-blue-200">
-                  <span className="text-white text-xl font-bold">M</span>
-                </div>
-                  <h2 className="text-xl font-extrabold text-slate-800 tracking-tight">
-                    MediCare
-                  </h2>
-              </div>
+          <div className="flex-1 max-w-full  px-4">
 
-              <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-white/10 via-white to-blue-20/10 px-4 py-1 sm:px-4 sm:py-1">
+              <div className="relative bg-linear-to-br from-white/10 via-white to-blue-20/10 px-4 sm:px-4">
                 <h1 className="text-sm font-extrabold tracking-tight text-slate-900 sm:text-lg lg:text-xl">
                   Create your account
                 </h1>
@@ -853,7 +829,7 @@ export const Register = () => {
               </div>
 
               {/* Form */}
-              <div className="bg-white rounded-3xl overflow-hidden">
+              <div className="bg-white">
 
                 {/* Card Header */}
                 {/* <div className="px-5 py-3 bg-gradient-to-r from-blue-200 to-emerald-50 overflow-hidden">
@@ -873,7 +849,7 @@ export const Register = () => {
 
                       <div className="relative group">
                         <Input value={String(data.full_name ?? "")} onChange={(e) => set({ full_name: e.target.value })} placeholder="Enter full name"
-                          className="h-10 text-sm border-slate-200 bg-slate-100/20 rounded-sm text-gray-900 shadow-sm placeholder:!text-gray-400 transition-all hover:border-slate-300 hover:bg-white focus:bg-white focus:!border-green-500 focus-visible:!ring-4 focus:!ring-green-500/10"
+                          className="h-10 text-sm border-slate-200 bg-slate-100/20 rounded-sm text-gray-900 shadow-sm placeholder:text-gray-400! transition-all hover:border-slate-300 hover:bg-white focus:bg-white focus:border-green-500! focus-visible:ring-4! focus:ring-green-500/10!"
                         />
                       </div>
                     </div>
@@ -885,9 +861,14 @@ export const Register = () => {
                       </Label>
 
                       <div className="relative group">
-                        <Input type="date" value={String(data.dob ?? "")} onChange={(e) => set({ dob: e.target.value })}
-                          className="h-10 text-sm border-slate-200 bg-slate-100/20 rounded-sm text-gray-900 shadow-sm placeholder:!text-gray-400 transition-all hover:border-slate-300 hover:bg-white focus:bg-white focus:!border-green-500 focus-visible:!ring-4 focus:!ring-green-500/10"
+                        <Controller name="dob" control={control}
+                          render={({ field }) => (
+                            <CustomDatePicker value={String(field.value ?? "")} onChange={(value: string) => { field.onChange(value); set({ dob: value });}}/>
+                          )}
                         />
+                        {/* <Input id="registration_date" type="date" value={String(data.registration_date ?? "")} onChange={(e) => set({ registration_date: e.target.value })}
+                          className="h-10 text-sm border-slate-200 bg-slate-100/20 rounded-sm text-gray-900 shadow-sm placeholder:!text-gray-400 transition-all hover:border-slate-300 hover:bg-white focus:bg-white focus:!border-green-500 focus-visible:!ring-4 focus:!ring-green-500/10"
+                        /> */}
                       </div>
                     </div>
 
@@ -899,7 +880,7 @@ export const Register = () => {
 
                       <div className="relative group">
                         <Input value={String(data.document_type ?? "")} onChange={(e) => set({ document_type: e.target.value })} placeholder="Select document type"
-                          className="h-10 text-sm border-slate-200 bg-slate-100/20 rounded-sm text-gray-900 shadow-sm placeholder:!text-gray-400 transition-all hover:border-slate-300 hover:bg-white focus:bg-white focus:!border-green-500 focus-visible:!ring-4 focus:!ring-green-500/10"
+                          className="h-10 text-sm border-slate-200 bg-slate-100/20 rounded-sm text-gray-900 shadow-sm placeholder:text-gray-400! transition-all hover:border-slate-300 hover:bg-white focus:bg-white focus:border-green-500! focus-visible:ring-4! focus:ring-green-500/10!"
                         />
                       </div>
                     </div>
@@ -912,7 +893,7 @@ export const Register = () => {
 
                       <div className="relative group">
                         <Input value={String(data.national_id_number ?? "")} onChange={(e) => set({ national_id_number: e.target.value })} placeholder="Enter national ID number"
-                          className="h-10 text-sm border-slate-200 bg-slate-100/20 rounded-sm text-gray-900 shadow-sm placeholder:!text-gray-400 transition-all hover:border-slate-300 hover:bg-white focus:bg-white focus:!border-green-500 focus-visible:!ring-4 focus:!ring-green-500/10"
+                          className="h-10 text-sm border-slate-200 bg-slate-100/20 rounded-sm text-gray-900 shadow-sm placeholder:text-gray-400! transition-all hover:border-slate-300 hover:bg-white focus:bg-white focus:border-green-500! focus-visible:ring-4! focus:ring-green-500/10!"
                         />
                       </div>
                     </div>
@@ -925,7 +906,7 @@ export const Register = () => {
 
                       <div className="relative group">
                         <Input value={String(data.phone ?? "")} onChange={(e) => set({ phone: e.target.value })} placeholder="Enter phone number"
-                          className="h-10 text-sm border-slate-200 bg-slate-100/20 rounded-sm text-gray-900 shadow-sm placeholder:!text-gray-400 transition-all hover:border-slate-300 hover:bg-white focus:bg-white focus:!border-green-500 focus-visible:!ring-4 focus:!ring-green-500/10"
+                          className="h-10 text-sm border-slate-200 bg-slate-100/20 rounded-sm text-gray-900 shadow-sm placeholder:text-gray-400! transition-all hover:border-slate-300 hover:bg-white focus:bg-white focus:border-green-500! focus-visible:ring-4! focus:ring-green-500/10!"
                         />
                       </div>
                     </div>
@@ -938,7 +919,7 @@ export const Register = () => {
 
                       <div className="relative group">
                         <Input type="email" value={String(data.owner_email ?? "")} onChange={(e) => set({ owner_email: e.target.value })} placeholder="Enter email address"
-                          className="h-10 text-sm border-slate-200 bg-slate-100/20 rounded-sm text-gray-900 shadow-sm placeholder:!text-gray-400 transition-all hover:border-slate-300 hover:bg-white focus:bg-white focus:!border-green-500 focus-visible:!ring-4 focus:!ring-green-500/10"
+                          className="h-10 text-sm border-slate-200 bg-slate-100/20 rounded-sm text-gray-900 shadow-sm placeholder:text-gray-400! transition-all hover:border-slate-300 hover:bg-white focus:bg-white focus:border-green-500! focus-visible:ring-4! focus:ring-green-500/10!"
                         />
                       </div>
                     </div>
@@ -951,14 +932,12 @@ export const Register = () => {
 
                       <div className="relative group">
                         <Input value={String(data.address ?? "")} onChange={(e) => set({ address: e.target.value })} placeholder="Enter full address"
-                          className="h-10 text-sm border-slate-200 bg-slate-100/20 rounded-sm text-gray-900 shadow-sm placeholder:!text-gray-400 transition-all hover:border-slate-300 hover:bg-white focus:bg-white focus:!border-green-500 focus-visible:!ring-4 focus:!ring-green-500/10"
+                          className="h-10 text-sm border-slate-200 bg-slate-100/20 rounded-sm text-gray-900 shadow-sm placeholder:text-gray-400! transition-all hover:border-slate-300 hover:bg-white focus:bg-white focus:border-green-500! focus-visible:ring-4! focus:ring-green-500/10!"
                         />
                       </div>
                     </div>
                   </div>
-                  
                  </div>
-                 
               </div>
              
               <div className="grid grid-cols-2 gap-3 relative -top-2 -mb-4">
@@ -970,7 +949,7 @@ export const Register = () => {
 
                   <div className="relative group">
                     {/* document image */}
-                    <DocumentUpload />
+                     <DocumentUpload selectedFile={data.owner_photo} onFileChange={(file) => set({ owner_photo: file })}/>
                   </div>
                 </div>
 
@@ -982,7 +961,7 @@ export const Register = () => {
 
                   <div className="relative group">
                   {/* document image */}
-                  <DocumentUpload/>
+                  <DocumentUpload selectedFile={data.owner_document} onFileChange={(file) =>set({ owner_document: file })}/>
                 </div>
               </div>
             </div>
@@ -992,20 +971,11 @@ export const Register = () => {
       {
         id: "Pharmacy Incharge",
         title: "Pharmacy Incharge",
-        // validate: validateStep([ "council_reg_number", "qualification", "license_expirydate", "license_upload", "appointment_letter_upload", "consent_confirmed",]),
+        // validate: validateStep(["council_name", "council_reg_number", "qualification", "license_expirydate", "incharge_license", "appointment_letter_upload", "consent_confirmed",]),
         content: ({ data }) => (          
-          <div className="flex-1 overflow-y-auto max-w-[100%]  px-4 py-4">
-              {/* Mobile Brand */}
-              <div className="lg:hidden flex items-center gap-3 mb-3">
-                <div className="h-11 w-11 rounded-2xl bg-gradient-to-br from-blue-500 to-indigo-500 flex items-center justify-center shadow-lg shadow-blue-200">
-                  <span className="text-white text-xl font-bold">M</span>
-                </div>
-                  <h2 className="text-xl font-extrabold text-slate-800 tracking-tight">
-                    MediCare
-                  </h2>
-              </div>
+          <div className="flex-1 max-w-full  px-4">
 
-              <div className="relative mb-2 overflow-hidden rounded-2xl bg-gradient-to-br from-white/10 via-white to-blue-20/10 px-4 py-1 sm:px-4 sm:py-1">
+              <div className="relative bg-linear-to-b from-white/10 via-white to-blue-20/10 px-4 sm:px-4">
                 <h1 className="text-sm font-extrabold tracking-tight text-slate-900 sm:text-lg lg:text-xl">
                   Create your account
                 </h1>
@@ -1015,7 +985,7 @@ export const Register = () => {
               </div>
 
               {/* Form */}
-              <div className="bg-white rounded-3xl overflow-hidden">
+              <div className="bg-white">
 
                 {/* Card Header */}
                 {/* <div className="px-5 py-3 bg-gradient-to-r from-blue-200 to-emerald-50 overflow-hidden">
@@ -1035,10 +1005,8 @@ export const Register = () => {
                       </Label>
 
                       <div className="relative group">
-                        {/* logo here */}
-
                         <Input value={String(data.full_name ?? "")} onChange={(e) => set({ full_name: e.target.value })} placeholder="Enter full name"
-                          className="h-10 text-sm border-slate-200 bg-slate-100/20 rounded-sm text-gray-900 shadow-sm placeholder:!text-gray-400 transition-all hover:border-slate-300 hover:bg-white focus:bg-white focus:!border-green-500 focus-visible:!ring-4 focus:!ring-green-500/10"
+                          className="h-10 text-sm border-slate-200 bg-slate-100/20 rounded-sm text-gray-900 shadow-sm placeholder:text-gray-400! transition-all hover:border-slate-300 hover:bg-white focus:bg-white focus:border-green-500! focus-visible:ring-4! focus:ring-green-500/10!"
                         />
                       </div>
                     </div>
@@ -1051,7 +1019,7 @@ export const Register = () => {
 
                       <div className="relative group">
                         <Input value={String(data.council_reg_number ?? "")} onChange={(e) => set({ council_reg_number: e.target.value })} placeholder="Enter council registration number"
-                          className="h-10 text-sm border-slate-200 bg-slate-100/20 rounded-sm text-gray-900 shadow-sm placeholder:!text-gray-400 transition-all hover:border-slate-300 hover:bg-white focus:bg-white focus:!border-green-500 focus-visible:!ring-4 focus:!ring-green-500/10"
+                          className="h-10 text-sm border-slate-200 bg-slate-100/20 rounded-sm text-gray-900 shadow-sm placeholder:text-gray-400! transition-all hover:border-slate-300 hover:bg-white focus:bg-white focus:border-green-500! focus-visible:ring-4! focus:ring-green-500/10!"
                         />
                       </div>
                     </div>
@@ -1064,7 +1032,7 @@ export const Register = () => {
 
                       <div className="relative group">
                         <Input value={String(data.qualification ?? "")} onChange={(e) => set({ qualification: e.target.value })} placeholder="Enter qualification"
-                          className="h-10 text-sm border-slate-200 bg-slate-100/20 rounded-sm text-gray-900 shadow-sm placeholder:!text-gray-400 transition-all hover:border-slate-300 hover:bg-white focus:bg-white focus:!border-green-500 focus-visible:!ring-4 focus:!ring-green-500/10"
+                          className="h-10 text-sm border-slate-200 bg-slate-100/20 rounded-sm text-gray-900 shadow-sm placeholder:text-gray-400! transition-all hover:border-slate-300 hover:bg-white focus:bg-white focus:border-green-500! focus-visible:ring-4! focus:ring-green-500/10!"
                         />
                       </div>
                     </div>
@@ -1076,8 +1044,10 @@ export const Register = () => {
                       </Label>
 
                       <div className="relative group">
-                        <Input type="date" value={String(data.license_expirydate ?? "")} onChange={(e) => set({ license_expirydate: e.target.value })}
-                          className="h-10 text-sm border-slate-200 bg-slate-100/20 rounded-sm text-gray-900 shadow-sm placeholder:!text-gray-400 transition-all hover:border-slate-300 hover:bg-white focus:bg-white focus:!border-green-500 focus-visible:!ring-4 focus:!ring-green-500/10"
+                        <Controller name="license_expirydate" control={control}
+                          render={({ field }) => (
+                            <CustomDatePicker value={String(field.value ?? "")} onChange={(value: string) => { field.onChange(value); set({ license_expirydate: value });}}/>
+                          )}
                         />
                       </div>
                     </div>
@@ -1090,7 +1060,7 @@ export const Register = () => {
 
                       <div className="relative group">
                         {/* document image */}
-                        <DocumentUpload/>
+                        <DocumentUpload selectedFile={data.incharge_license} onFileChange={(file) => set({ incharge_license: file })}/>
                       </div>
                     </div>
 
@@ -1102,19 +1072,19 @@ export const Register = () => {
 
                       <div className="relative group">
                         {/* document image */}
-                        <DocumentUpload/>
+                        <DocumentUpload selectedFile={data.appointment_letter_upload} onFileChange={(file) => set({ appointment_letter_upload: file })}/>
                       </div>
                     </div>
 
                     {/* Consent Confirmed */}
                     <div className="flex flex-col gap-2 sm:col-span-2">
                       <Label className="text-[13px] font-semibold text-slate-700">
-                        Consent Confirmed <RequiredField />y
+                        Consent Confirmed <RequiredField />
                       </Label>
 
                       <div className="flex items-center gap-3 p-4 transition-all hover:border-slate-300 hover:bg-white">
                         <input type="checkbox" checked={Boolean(data.consent_confirmed)} onChange={(e) => set({ consent_confirmed: e.target.checked })}
-                          className="h-5 w-5 shrink-0 rounded border-slate-300  checked:bg-[green] checked:text-white focus:ring-2 focus:!ring-green-500/20 cursor-pointer"
+                          className=" text-sm border-slate-200 bg-slate-100/20 rounded-sm text-gray-900 shadow-sm placeholder:text-gray-400! transition-all hover:border-slate-300 hover:bg-white focus:bg-white focus:border-green-500! focus-visible:ring-4! focus:ring-green-500/10!"
                         />
                         <span className="text-sm text-slate-600">
                           I confirm that the information and documents provided are accurate and valid.
@@ -1122,7 +1092,6 @@ export const Register = () => {
                       </div>
                     </div>
                   </div>
-
                 </div>
               </div>
           </div>
@@ -1132,39 +1101,12 @@ export const Register = () => {
   };
 
   return (
-    <div className="flex flex-col items-center bg-gradient-to-br from-emerald-50 to-emerald-100 h-screen w-screen">
+    <div className="flex flex-col items-center bg-linear-to-br from-emerald-50 to-emerald-100 h-screen w-screen">
       <Toaster />
-
-      {/* Back Slider */}
-      {/* <div className="w-full overflow-hidden bg-gradient-to-br from-emerald-50 to-emerald-100 flex items-center justify-center">
-        <div className="w-full max-w-[1000px] overflow-hidden ">
-          <Slider {...settings}>
-            {[
-              "pharmacyMedicine.jpeg",
-              // "Doctor-rafiki.png",
-              // "Hospital room-rafiki.png",
-              // "Mammography-rafiki.png",
-              // "Medical care-rafiki.png",
-            ].map((img, i) => (
-              <div key={i} className="w-full">
-                <div className="flex h-dvh w-full items-center justify-center px-4">
-                  <Image
-                    alt="Pharmacy illustration"
-                    width={1200}
-                    height={1200}
-                    src={`/vector/${img}`}
-                    className="block h-auto max-h-[220dvh] relative bottom-40 w-full object-contain"
-                  />
-                </div>
-              </div>
-            ))}
-          </Slider>
-        </div>
-      </div> */}
 
       {/* Wizard Form */}
       <div className="relative w-screen h-screen bg-white">
-        <div className="w-screen overflow-hidden bg-gradient-to-br from-emerald-50 to-emerald-100 flex items-center justify-center">
+        <div className="w-screen overflow-hidden bg-linear-to-br from-emerald-50 to-emerald-100 flex items-center justify-center">
         <div className="absolute z-8 top-0  max-w-1000 max-h-20% overflow-hidden ">
          
         </div>

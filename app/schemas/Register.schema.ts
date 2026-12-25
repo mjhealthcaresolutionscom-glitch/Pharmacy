@@ -8,13 +8,15 @@ export const Registerschema = yup.object({
   trade_name: yup.string().required("Trade name is required").matches(/^[A-Za-z]+(?: [A-Za-z]+)*$/,"Only letters and one space between words allowed."),
   email: yup.string().email("Invalid email").required("Email is required").matches(/^[a-zA-Z][a-zA-Z0-9_]*@gmail\.com$/,'Invalid email.'),
   website: yup.string().required("Website is required").url("Must be a valid URL").optional().matches(/^https:\/\/(?:[A-Za-z]+(?:-[A-Za-z]+)*\.)*[A-Za-z]+(?:-[A-Za-z]+)*\.com$/,"Invalid URL."),
-
+  organization_logo: yup .mixed<File>().required("Organization logo is required").test( "fileType", "Only .png, .jpg and .jpeg files are allowed", (value) => { if (!value) return true; return ["image/png", "image/jpeg", "image/jpg"].includes(value.type);}),
 
   // Company Registration and Tax
   registration_number: yup.string().required("Registration number is required").matches(/^[A-Z0-9]+(?: [A-Z0-9]+)*$/, "Invalid registration number."),
   registration_date: yup.string().required("Registration date is required"),
   tax_id_type: yup.string().required("Tax ID type is required"),
   tax_id: yup.string().required("Tax ID is required").matches(/^[0-9]+$/, "Invalid tax ID."),
+  tax_id_type_document: yup.mixed<File>().required("Tax ID document is required").test( "fileType", "Only .png, .jpg and .jpeg files are allowed", (value) => { if (!value) return true; return ["image/png", "image/jpeg", "image/jpg"].includes(value.type);}),
+  
 
   // Registered Address
   reg_address: yup.string().required("Address line is required").matches(/^[a-zA-Z0-9 \s,.-]+$/,"Invalid registration address."),
@@ -52,10 +54,11 @@ export const Registerschema = yup.object({
   owner_email: yup.string().email("Invalid email").required("Owner email is required").matches(/^[a-zA-Z][a-zA-Z0-9_]*@gmail\.com$/, "Must be a valid Gmail address"),
   address: yup.string().required("Address is required").matches(/^[a-zA-Z0-9\s,./#-]+$/, "Only letters, numbers, spaces, commas, periods, hyphens, / and # are allowed"),
   owner_photo: yup.mixed<File>().required("Owner photo is required").test( "fileType", "Only .png, .jpg and .jpeg files are allowed", (value) => { if (!value) return true; return ["image/png", "image/jpeg", "image/jpg"].includes(value.type);}),
-  upload_document: yup.mixed<File>().required("Document upload is required"),
-
+  owner_document: yup.mixed<File>().required("Owner document is required").test( "fileType", "Only .png, .jpg and .jpeg files are allowed", (value) => { if (!value) return true; return ["image/png", "image/jpeg", "image/jpg"].includes(value.type);}),
+  
   // Pharmacy Incharge
   council_reg_number: yup.string().required("Council registration number is required").matches(/^[A-Z0-9]+(?: [A-Z0-9]+)*$/, "Only capital letters, numbers, and single spaces are allowed"),
+  council_name: yup.string().required("Council name is required"),
   qualification: yup.string().required("Qualification is required").matches(/^[a-zA-Z]+(?:[ -][a-zA-Z]+)*$/, "Only letters, spaces, and hyphens are allowed"),
   license_expirydate: yup.string().required("Incharge license expiry date is required"),
   license_upload: yup.mixed<File>().required("License upload is required"),
