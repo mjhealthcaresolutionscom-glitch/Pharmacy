@@ -39,24 +39,58 @@ import DocumentUpload from "./imageupload";
 import RequiredField from "./requiredField";
 import CustomDatePicker from "@/components/medinexus/CustomDatePicker";
 import { Controller } from "react-hook-form";
+import { Eye, EyeClosed } from "lucide-react";
 
 
 export const Register = () => {
   const router = useRouter();
-  
+  const [passwordVisible, setPasswordVisible] = useState(false);
+  const [confirmPasswordVisible, setConfirmPasswordVisible] = useState(false);
   const [fieldErrors, setFieldErrors] = useState<any>({});
+
+  const wizard = useRef<FormWizardMethods>(null);
+  const set = (patch: Record<string, unknown>) => wizard.current?.updateData(patch);
+
 
   // check and shows message whether fields have valid data or not
   const validateField = async (fieldName: string, value: any) => {
+    const currentData = {
+      ...wizard.current?.getData(),
+      [fieldName]: value,
+    };
+
     try {
-      await Registerschema.validateAt(fieldName, { [fieldName]: value,});
-      setFieldErrors((prev: any) => ({...prev,[fieldName]: "",}));
+      await Registerschema.validateAt(fieldName, currentData);
+
+      setFieldErrors((prev: any) => ({
+        ...prev,
+        [fieldName]: "",
+      }));
     } catch (error) {
       if (error instanceof yup.ValidationError) {
         setFieldErrors((prev: any) => ({
           ...prev,
           [fieldName]: error.message,
         }));
+      }
+    }
+
+    // Check confirm password again when password changes
+    if (fieldName === "password" && currentData.confirm_password) {
+      try {
+        await Registerschema.validateAt("confirm_password", currentData);
+
+        setFieldErrors((prev: any) => ({
+          ...prev,
+          confirm_password: "",
+        }));
+      } catch (error) {
+        if (error instanceof yup.ValidationError) {
+          setFieldErrors((prev: any) => ({
+            ...prev,
+            confirm_password: error.message,
+          }));
+        }
       }
     }
   };
@@ -155,8 +189,6 @@ export const Register = () => {
     }
   }, [submittedData]);
 
-  const wizard = useRef<FormWizardMethods>(null);
-  const set = (patch: Record<string, unknown>) => wizard.current?.updateData(patch);
 
 
   const fieldsStep = [
@@ -169,6 +201,8 @@ export const Register = () => {
       "permitted_category",
       "narcotics_permit_number",
       "website",
+      "password",
+      "confirm_password",
       "organization_logo"
     ],
 
@@ -237,7 +271,9 @@ export const Register = () => {
       trade_name: "",
       business_type: "",
       email: "",
-      website: "",      
+      website: "",    
+      password: "",
+      confirm_password: "",  
       permitted_category: "",
       narcotics_permit_number: "",
       organization_logo: null as File | null,
@@ -299,7 +335,7 @@ export const Register = () => {
       {
         id: "Business",
         title: "Business Details",
-        validate: validateStep(fieldsStep[0]),
+        // validate: validateStep(fieldsStep[0]),
         content: ({ data }) => (
           
           <div className="flex-1 max-w-full px-4">
@@ -429,9 +465,49 @@ export const Register = () => {
                       </div>
                     </div>
 
+
+                    {/* Password */}
+                    <div className="flex flex-col gap-2">
+                      <Label htmlFor="password" className="text-[13px] font-semibold text-slate-700">
+                        Password <RequiredField />
+                      </Label>
+
+                      <div className="relative w-full">
+                        <Input id="password" type={passwordVisible ? "text" : "password"} value={String(data.password ?? "")} onChange={(e) => { const value = e.target.value; set({ password: value }); validateField("password", value);}} placeholder="Enter your password"
+                          className="h-10 w-full pr-12 text-sm border-slate-200 bg-slate-100/20 rounded-sm text-gray-900 shadow-sm"
+                        />
+
+                        <button type="button" onClick={() => setPasswordVisible(!passwordVisible)} aria-label={passwordVisible ? "Hide password" : "Show password"} className="absolute right-3 top-1/2 -translate-y-1/2 z-10 flex items-center justify-center text-slate-500 hover:text-slate-800">
+                          {passwordVisible ? <EyeClosed size={20} /> : <Eye size={20} />}
+                        </button>
+                      </div>
+
+                      {fieldErrors.password && ( <p className="text-red-500 text-xs"> {fieldErrors.password} </p> )}
+                    </div>
+
+
+                    {/*  Confirm password */}
+                    <div className="flex flex-col gap-2">
+                      <Label htmlFor="confirm_password" className="text-[13px] font-semibold text-slate-700">
+                        Confirm Password <RequiredField />
+                      </Label>
+
+                      <div className="relative group">
+                        <Input id="confirm_password" type={confirmPasswordVisible ? "text" : "password"} value={String(data.confirm_password ?? "")} onChange={(e) => { const value = e.target.value; set({ confirm_password: value }); validateField("confirm_password", value); }} placeholder="Confirm your password"
+                          className="h-10 pr-15 text-sm border-slate-200 bg-slate-100/20 rounded-sm text-gray-900 shadow-sm placeholder:text-gray-400! transition-all hover:border-slate-300 hover:bg-white focus:bg-white focus:border-green-500! focus-visible:ring-4! focus:ring-green-500/10!"
+                        />
+
+                         <button type="button" onClick={() => setConfirmPasswordVisible(confirmPasswordVisibility => !confirmPasswordVisibility)} aria-pressed={confirmPasswordVisible} aria-controls="password" className="absolute right-3 bottom-2 text-slate-500 hover:text-slate-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-green-500 rounded-sm ">
+                          {confirmPasswordVisible ? <EyeClosed size={20} /> : <Eye size={20} />}
+                        </button>                        
+                      </div>
+                      {fieldErrors.confirm_password && ( <p className="text-red-500 text-xs mt-1"> {fieldErrors.confirm_password} </p>)}
+                    </div>
+                    
+
                     <div className="flex flex-col gap-2 sm:col-span-2">
                       <div className="flex items-center justify-between gap-2">
-                        <Label htmlFor="website" className="text-[13px] font-semibold text-slate-700">
+                        <Label htmlFor="organization_logo" className="text-[13px] font-semibold text-slate-700">
                           Organization Logo <RequiredField />
                         </Label>
                       </div>
@@ -452,7 +528,7 @@ export const Register = () => {
       {
         id: "registration",
         title: "Registration and Tax",
-        validate: validateStep(fieldsStep[0]),
+        // validate: validateStep(fieldsStep[0]),
         content: ({ data }) => (          
             <div className="flex-1 max-w-full  px-4">
 
@@ -543,7 +619,7 @@ export const Register = () => {
                     {/* Address Line */}
                     <div className="flex flex-col gap-2">
                       <Label className="text-[13px] font-semibold text-slate-700">
-                        Address Line <RequiredField />
+                        Registration Address Line <RequiredField />
                       </Label>
 
                       <div className="relative group">
@@ -571,7 +647,7 @@ export const Register = () => {
                     {/* State / Province */}
                     <div className="flex flex-col gap-2">
                       <Label className="text-[13px] font-semibold text-slate-700">
-                        State / Province <RequiredField />
+                        Registration State/Province <RequiredField />
                       </Label>
 
                       <div className="relative group">
@@ -633,7 +709,7 @@ export const Register = () => {
       {
         id: "office-address",
         title: "Office Address",
-        validate: validateStep(fieldsStep[0]),
+        // validate: validateStep(fieldsStep[0]),
         content: ({ data }) => (          
           <div className="flex-1 max-w-full  px-4">
 
@@ -656,7 +732,7 @@ export const Register = () => {
                     {/* Address Line */}
                     <div className="flex flex-col gap-2">
                       <Label className="text-[13px] font-semibold text-slate-700">
-                        Address Line <RequiredField />
+                        Office Address Line <RequiredField />
                       </Label>
 
                       <div className="relative group">
@@ -670,7 +746,7 @@ export const Register = () => {
                     {/* City */}
                     <div className="flex flex-col gap-2">
                       <Label className="text-[13px] font-semibold text-slate-700">
-                        City <RequiredField />
+                        Office City <RequiredField />
                       </Label>
 
                       <div className="relative group">
@@ -684,7 +760,7 @@ export const Register = () => {
                     {/* State / Province */}
                     <div className="flex flex-col gap-2">
                       <Label className="text-[13px] font-semibold text-slate-700">
-                        State / Province <RequiredField />
+                        Ofiice State/Province <RequiredField />
                       </Label>
 
                       <div className="relative group">
@@ -698,7 +774,7 @@ export const Register = () => {
                     {/* District */}
                     <div className="flex flex-col gap-2">
                       <Label className="text-[13px] font-semibold text-slate-700">
-                        District <RequiredField />
+                        Office District <RequiredField />
                       </Label>
 
                       <div className="relative group">
@@ -732,7 +808,7 @@ export const Register = () => {
       {
         id: "license",
         title: "License Details",
-        validate: validateStep(fieldsStep[0]),
+        // validate: validateStep(fieldsStep[0]),
         content: ({ data }) => (          
           <div className="flex-1 max-w-full  px-4">
 
@@ -871,7 +947,7 @@ export const Register = () => {
       {
         id: "owner",
         title: "Owner/Director",
-        validate: validateStep(fieldsStep[0]),
+        // validate: validateStep(fieldsStep[0]),
         content: ({ data }) => (
           <div className="flex-1 max-w-full  px-4">
 
@@ -1027,7 +1103,7 @@ export const Register = () => {
       {
         id: "Pharmacy Incharge",
         title: "Pharmacy Incharge",
-        validate: validateStep(fieldsStep[0]),
+        // validate: validateStep(fieldsStep[0]),
         content: ({ data }) => (          
           <div className="flex-1 max-w-full  px-4">
 
@@ -1200,7 +1276,7 @@ export const Register = () => {
             )}
 
             classNames={{
-              root: "flex z-10 relative bottom-40 h-250 sm:h-250 lg:h-185 flex-col w-full mx-auto max-w-400 overflow-hidden bg-white shadow-xl",
+              root: "flex z-10 relative bottom-45 h-250 sm:h-250 lg:h-205 flex-col w-full mx-auto max-w-400 overflow-hidden bg-white shadow-xl",
               stepList: "wizard-step-list flex w-full items-center justify-between gap-3 px-5 py-5 sm:px-3",
               step: "wizard-step",
               stepActive: "wizard-step-active",

@@ -9,6 +9,8 @@ export const Registerschema = yup.object({
   business_type: yup.string().required("Business type is required"),
   email: yup.string().email("Invalid email").required("Email is required").matches(/^[a-zA-Z][a-zA-Z0-9]*@gmail\.com$/, "mailing address must ends with @gmail.com"),
   permitted_category: yup.string().required("Permitted category is required"),
+  password: yup.string().required("Password is required").min(8, "Password must be at least 8 characters"),
+  confirm_password: yup.string().required("Confirm your password").oneOf([yup.ref("password")], "Passwords must match"),
   narcotics_permit_number: yup.string().required("Narcotics permit number is required").defined().matches(/^[0-9]*$/, "Only numbers are allowed."),
   website: yup.string().required("Website is required").url("Must be a valid URL").matches(/^https:\/\/(?:[A-Za-z]+(?:-[A-Za-z]+)*\.)*[A-Za-z]+(?:-[A-Za-z]+)*\.com$/, "URL must starts with https://, ends with .com and no special symbols"),
   organization_logo: yup.mixed<File>().required("Organization logo is required").test("fileType", "Only .png, .jpg and .jpeg files are allowed", (value) => { if (!value) return true; return ["image/png", "image/jpeg", "image/jpg"].includes(value.type); }),
