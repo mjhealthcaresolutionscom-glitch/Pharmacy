@@ -5,7 +5,6 @@ export const Registerschema = yup.object({
 
   // Business Details
   legal_name: yup.string().required("Legal name is required").matches(/^[A-Za-z.]+(?: [A-Za-z.]+)*$/, "Only letters and one space between words allowed."),
-  trade_name: yup.string().required("Trade name is required").matches(/^[A-Za-z]+(?: [A-Za-z]+)*$/, "Only letters and one space between words allowed."),
   business_type: yup.string().required("Business type is required"),
   email: yup.string().email("Invalid email").required("Email is required").matches(/^[a-zA-Z][a-zA-Z0-9]*@gmail\.com$/, "mailing address must ends with @gmail.com"),
   permitted_category: yup.string().required("Permitted category is required"),
@@ -46,6 +45,7 @@ export const Registerschema = yup.object({
   // Owner / Director
   full_name: yup.string().required("Full name is required").matches(/^[a-zA-Z]+(?:[ '-][a-zA-Z]+)*$/, "Only letters, spaces, apostrophes, and hyphens are allowed"),
   dob: yup.string().required("Date of birth is required"),
+  shares: yup.string().required("Shares holding percentage").min(1).max(100).matches(/^[0-9]*$/, "Only numbers allowed"),
   document_type: yup.string().required("Document type is required"),
   national_id_number: yup.string().required("National ID number is required").matches(/^[0-9]+$/, "Only numbers are allowed"),
   phone: yup.string().required("Phone number is required").matches(/^[0-9]+$/, "Only numbers are allowed"),

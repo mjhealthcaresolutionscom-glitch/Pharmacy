@@ -2,7 +2,7 @@
     {
       label: "Total Medicines",
       total: "1,248",
-    icons: "/pharmacy_icons/syringe.png" ,
+      icons: "/pharmacy_icons/syringe.png" ,
     },
     {
       label: "Pending Orders",
