@@ -47,7 +47,7 @@ const Profile = () => {
 
         <DropdownMenuContent
           align='end'
-          className='w-screen sm:w-[200px] pb-4 pt-2 rounded-sm'>
+          className='w-screen sm:w-[200px] pt-2 rounded-sm'>
           <SimpleBar>
             {profileData.profileDD.map((item, index) => (
               <DropdownMenuItem key={index} asChild>
@@ -65,11 +65,12 @@ const Profile = () => {
                   </div>
                 </Link>
               </DropdownMenuItem>
+              
             ))}
           </SimpleBar>
 
-          <DropdownMenuSeparator className='my-2' />
-
+          <DropdownMenuSeparator />
+          
           <div className='px-4'>
             <Button variant='outline' asChild className='w-full rounded-md' onClick={logoutUser}>
               <div>Logout</div>

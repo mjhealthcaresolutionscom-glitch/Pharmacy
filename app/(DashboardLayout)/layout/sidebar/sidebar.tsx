@@ -4,17 +4,14 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
-import HomeIcon from "@mui/icons-material/Home";
-import LocalHospitalIcon from "@mui/icons-material/LocalHospital";
 import MenuIcon from "@mui/icons-material/Menu";
-import MedicationIcon from "@mui/icons-material/Medication";
-import VaccinesIcon from "@mui/icons-material/Vaccines";
 import KeyboardArrowDownIcon from "@mui/icons-material/KeyboardArrowDown";
 import KeyboardArrowRightIcon from "@mui/icons-material/KeyboardArrowRight";
 import { LuLayoutDashboard } from "react-icons/lu";
 import { HiMiniWallet } from "react-icons/hi2";
 import { IoNotifications } from "react-icons/io5";
 import { HiOutlineClipboardDocumentList } from "react-icons/hi2";
+import { IoSettingsSharp } from "react-icons/io5";
 import Image from "next/image";
 import FullLogo from "../shared/logo/FullLogo";
 
@@ -57,6 +54,13 @@ const menu = [
     name: "Notification",
     icon: <IoNotifications fontSize="22" />,
     path: "/notification",
+    disabled: false,
+  },
+
+  {
+    name: "Setting",
+    icon: <IoSettingsSharp fontSize="22" />,
+    path: "/setting",
     disabled: false,
   },
 ];
@@ -143,7 +147,7 @@ const Sidebar = ({ isSidebarOpen, setIsSidebarOpen, onClose, }: SidebarProps) =>
                         <Link key={idx} href={child.disabled ? "#" : child.path} onClick={(e) => { if (child.disabled) { e.preventDefault();} else { onClose?.();}}}
                           className={` flex items-center px-3 text-xs transition-all duration-200 ${ isChildActive ? "bg-yellow-100 text-[#bbfaef] font-semibold": "text-white/80  hover:text-white" } `}
                         >
-                          {/* <span className="border-b-2 border-white/20 w-5 -ml-3"></span>  */}
+
                           <svg width="20" height="10" className="-ml-3 text-white/20">
                             <path d="M 0 0 Q 0 10 50 1" stroke="currentColor" strokeWidth="2" fill="none"/>
                           </svg>     
@@ -176,7 +180,7 @@ const Sidebar = ({ isSidebarOpen, setIsSidebarOpen, onClose, }: SidebarProps) =>
 
               {isSidebarOpen && (
                 <div className="flex items-center justify-between w-full min-w-0 gap-2">
-                  <span className="text-[13px] font-medium truncate font-semibold">
+                  <span className="text-[13px] truncate font-semibold">
                     {item.name}
                   </span>
                 </div>

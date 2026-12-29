@@ -18,6 +18,14 @@ const profileDD: ProfileType[] = [
     icon: "tabler:user",
     url: "/profile/hospital",
   },
+  {
+    img: "/images/svgs/icon-account.svg",
+    title: "Setting",
+    subtitle: "Account settings",
+    icon: "tabler:user",
+    url: "/profile/hospital",
+
+  },
  
  
 ];
