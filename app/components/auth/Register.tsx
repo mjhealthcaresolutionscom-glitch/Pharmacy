@@ -36,7 +36,7 @@ import FormWizard, {
 import * as yup from "yup";
 import { isAbsolute } from "path";
 import DocumentUpload from "./imageupload";
-import RequiredField from "./requiredField";
+import RequiredField from "../requiredField";
 import CustomDatePicker from "@/components/medinexus/CustomDatePicker";
 import { Controller } from "react-hook-form";
 import { Eye, EyeClosed } from "lucide-react";

@@ -60,7 +60,7 @@ const menu = [
   {
     name: "Setting",
     icon: <IoSettingsSharp fontSize="22" />,
-    path: "/setting",
+    path: "/pharmacy/setting/profilesetting",
     disabled: false,
   },
 ];
