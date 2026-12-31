@@ -59,7 +59,7 @@ export const Register = () => {
   const [showShareError, setShowShareError] = useState(false);
   const [showOwnerSaveError, setShowOwnerSaveError] = useState(false);
 
-  // Reducing total sharess to make total = 100
+  // checking if total share exceed is 100%
   const totalShare = owners.reduce( (total, owner) => total + owner.share, 0);
   const shareValue = totalShare === 100;
 
@@ -69,51 +69,31 @@ export const Register = () => {
     const name = String(data.full_name);
     const share = Number(data.shares);
 
-    // Check required owner fields
-    try {
-      Registerschema.pick(fieldsStep[0]).validateSync(
-        { ...data, full_name: name },
-        { abortEarly: false }
-      );
-      setFieldErrors({});
-    } catch (error) {
-      if (error instanceof yup.ValidationError) {
-        const newErrors: any = {};
 
-        // Show required messages before other validation messages.
-        errors.forEach((item) => {
-          if (item.path && (item.type === "required" || !newErrors[item.path])) {
-            newErrors[item.path] = item.message;
-          }
-        });
-
-        setFieldErrors(newErrors);
-      }
-      return;
-    }
-
-    // Do not allow total shares to exceed 100%
-    if (totalShare + share > 100) {
+    // checking if total share exceed is 100%
+    if(totalShare + share > 100) {
       setFieldErrors({
-        shares: `Only ${100 - totalShare}% share is remaining.`,
-      });
+        shares: `Only ${100 - totalShare}% is remaining`
+      })
       return;
     }
 
-    // Add new owner
-    const newOwner: Owner = {
+
+    // Save owner's details
+    const owner = {
       ownerName: name,
       share: share,
-    };
+    }
 
-    // Stores previous owners and add new owners
-    setOwners((previousOwners) => [...previousOwners, newOwner]);
-    setShowShareError(false);
-    setShowOwnerSaveError(false);
+    setOwners([...owners, owner]);
 
-    toast.success("Owner added successfully!");
+    setShowShareError(false)
+    setShowOwnerSaveError(false)
 
-    // clears the existing fields
+    toast.success("Owner is successfully added");
+
+
+    // clears the existing owner's fields
     set({
       full_name: "",
       shares: "",
@@ -130,61 +110,76 @@ export const Register = () => {
 
 
 
-
-
   // check and shows message whether fields have valid data or not
   const validateField = async (fieldName: string, value: any) => {
-    const currentData = { ...wizard.current?.getData(), [fieldName]: value,};   // get the current data
+
+    // gets the current data
+    const data = { ...wizard.current?.getData(), [fieldName]: value,};
+
 
     try {
-      await Registerschema.validateAt(fieldName, currentData, {
-        abortEarly: false,
-      });
 
-      setFieldErrors((prev: any) => ({ ...prev, [fieldName]: "", }));
+      await Registerschema.validateAt(fieldName, data);
+
+      setFieldErrors((prev: any) => ({
+        ...prev, [fieldName]: "",
+      }));
+
 
     } catch (error) {
-
-      // check required, if error available
+        
       if (error instanceof yup.ValidationError) {
-        const requiredError = error.inner.find(
-          (item) => item.type === "required"
-        );
-
-        // display error message if available
-        setFieldErrors((prev: any) => ({...prev, [fieldName]: requiredError?.message ?? error.message,}));
+        setFieldErrors((prev: any) => ({
+          ...prev, [fieldName]: error.message,
+        }));
       }
+
     }
 
+
     // Checks confirm password again when password changes
-    if (fieldName === "password" && currentData.confirm_password) {
+    if (fieldName === "password" && data.confirm_password) {
+      
       try {
-        await Registerschema.validateAt("confirm_password", currentData);
+
+        await Registerschema.validateAt("confirm_password", data);
 
         setFieldErrors((prev: any) => ({ ...prev, confirm_password: "", }));
 
       } catch (error) {
+
         if (error instanceof yup.ValidationError) {
           setFieldErrors((prev: any) => ({ ...prev, confirm_password: error.message, }));
         }
+
       }
     }
   };
 
 
+
+
   // if user try next without filling fields, required message shows
   const validateAndContinue = (next: () => void) => {
-    const currentStep = wizard.current?.getCurrentStep() ;
-    const data = wizard.current?.getData() ;
+    
+    const currentStep = wizard.current?.getCurrentStep();
+    const data = wizard.current?.getData() ?? {};
 
-    // Check Owner/Director step
-    if (currentStep === 0) {
-      
-      // If no owner is saved, validate the owner fields first
+
+    if(currentStep === undefined) return;
+
+    // check owner's details before continue
+    if(currentStep === 3) {
+
+      // Require at least one saved owner
       if (owners.length === 0) {
+
         try {
-          Registerschema.pick(fieldsStep[0]).validateSync(
-            { ...data, full_name: String(data.full_name ?? "")},
+          Registerschema.pick(fieldsStep[3]).validateSync(
+            {
+              ...data,
+              full_name: String(data.full_name ?? ""),
+            },
             { abortEarly: false }
           );
 
@@ -192,14 +187,16 @@ export const Register = () => {
           setShowOwnerSaveError(true);
 
         } catch (error) {
+          
           if (error instanceof yup.ValidationError) {
+            
             const newErrors: any = {};
-            const errors = error.inner.length > 0 ? error.inner : [error];
+            const errors = error.inner.length ? error.inner : [error];
 
-            // Show required messages before other validation messages.
+
             errors.forEach((item) => {
-              if (item.path && (item.type === "required" || !newErrors[item.path])) {
-                newErrors[item.path] = item.message;
+              if(item.path && newErrors[item.path]) {
+                newErrors[item.path] = item.message
               }
             });
 
@@ -209,32 +206,42 @@ export const Register = () => {
         return;
       }
 
-      // If owners are saved, total share must be 100%
+
+
+      // Total ownership shares must 100%
       if (totalShare !== 100) {
+        
         setShowShareError(true);
+        
         return;
-      }
+      } 
+
 
       setShowShareError(false);
       setShowOwnerSaveError(false);
       setFieldErrors({});
       next();
+
+
       return;
     }
 
-    // Validate the other steps
+
+    // Validate all the remainging steps
     try {
-      Registerschema.pick(fieldsStep[currentStep]).validateSync(data, { abortEarly: false,});
+      Registerschema.pick(fieldsStep[currentStep!]).validateSync( data, { abortEarly: false });
 
       setFieldErrors({});
       next();
+
     } catch (error) {
+
       if (error instanceof yup.ValidationError) {
-        const newErrors: any = {};
         const errors = error.inner.length > 0 ? error.inner : [error];
+        const newErrors: any = {};
 
         errors.forEach((item) => {
-          if (item.path && (item.type === "required" || !newErrors[item.path])) {
+          if ( item.path && !newErrors[item.path] ) {
             newErrors[item.path] = item.message;
           }
         });
@@ -243,6 +250,8 @@ export const Register = () => {
       }
     }
   };
+
+
 
 
 
@@ -280,8 +289,10 @@ export const Register = () => {
   //   AllCountries();
   // }, []);
 
+  
   const dispatch = useDispatch<AppDispatch>();
 
+  
   const { control, register, setValue, handleSubmit, formState: { errors }, } = useForm({ resolver: yupResolver(Registerschema), mode: "onChange"});
 
   // Cookie token authentication
@@ -336,10 +347,11 @@ export const Register = () => {
       "tax_id_type",
       "tax_id",
       "tax_id_type_document",
-      "reg_address",
-      "reg_city",
-      "state",
+      "reg_country",
       "reg_district",
+      "state",
+      "reg_city",
+      "reg_address",
       "reg_postal_code",
       "op_address_line"
     ],
@@ -362,7 +374,6 @@ export const Register = () => {
       "national_id_number",
       "phone",
       "owner_email",
-      "owner_photo",
       "shares",
       "owner_document"
     ],
@@ -374,7 +385,6 @@ export const Register = () => {
       "qualification",
       "license_expirydate",
       "incharge_license",
-      "appointment_letter_upload",
       "consent_confirmed"
     ]
   ];
@@ -396,10 +406,11 @@ export const Register = () => {
       registration_date: "",
       tax_id_type: "",
       tax_id: "",
-      reg_address: "",
-      reg_city: "",
-      state: "",
+      reg_country: "",
       reg_district: "",
+      state: "",
+      reg_city: "",
+      reg_address: "",
       reg_postal_code: "",
       tax_id_type_document: null as File | null,
 
@@ -427,7 +438,6 @@ export const Register = () => {
       phone: "",
       owner_email: "",
       shares: "",
-      owner_photo: null as File | null,
       owner_document: null as File | null,
 
       // Pharmacy Incharge
@@ -436,7 +446,6 @@ export const Register = () => {
       qualification: "",
       license_expirydate: "",
       incharge_license: null as File | null,
-      appointment_letter_upload: null as File | null,
       consent_confirmed: false,
     };
 
@@ -550,7 +559,7 @@ export const Register = () => {
                     <div className="flex flex-col gap-2">
                       <div className="flex items-center justify-between gap-2">
                         <Label htmlFor="website" className="text-[13px] font-semibold text-slate-700">
-                          Organization Website <RequiredField />
+                          Website <RequiredField />
                         </Label>
                       </div>
 
@@ -562,7 +571,6 @@ export const Register = () => {
                       </div>
                     </div>
 
-
                     {/* Password */}
                     <div className="flex flex-col gap-2">
                       <Label htmlFor="password" className="text-[13px] font-semibold text-slate-700">
@@ -571,7 +579,7 @@ export const Register = () => {
 
                       <div className="relative w-full">
                         <Input id="password" type={passwordVisible ? "text" : "password"} value={String(data.password ?? "")} onChange={(e) => { const value = e.target.value; set({ password: value }); validateField("password", value);}} placeholder="Enter your password"
-                          className="h-10 w-full pr-12 text-sm border-slate-200 bg-slate-100/20 rounded-sm text-gray-900 shadow-sm"
+                          className="h-10 pr-15 text-sm border-slate-200 bg-slate-100/20 rounded-sm text-gray-900 shadow-sm placeholder:text-gray-400! transition-all hover:border-slate-300 hover:bg-white focus:bg-white focus:border-green-500! focus-visible:ring-4! focus:ring-green-500/10!"
                         />
 
                         <button type="button" onClick={() => setPasswordVisible(!passwordVisible)} aria-label={passwordVisible ? "Hide password" : "Show password"} className="absolute right-3 top-1/2 -translate-y-1/2 z-10 flex items-center justify-center text-slate-500 hover:text-slate-800">
@@ -605,7 +613,7 @@ export const Register = () => {
                     <div className="flex flex-col gap-2 sm:col-span-2">
                       <div className="flex items-center justify-between gap-2">
                         <Label htmlFor="organization_logo" className="text-[13px] font-semibold text-slate-700">
-                          Organization Logo <RequiredField />
+                          Logo <RequiredField />
                         </Label>
                       </div>
 
@@ -623,7 +631,7 @@ export const Register = () => {
       },
 
       {
-        id: "registration",
+        id: "Address",
         title: "Address and Tax",
         // validate: validateStep(fieldsStep[0]),
         content: ({ data }) => (          
@@ -686,7 +694,7 @@ export const Register = () => {
                         <select id="tax_id_type" value={String(data.tax_id_type ?? "")} onChange={(e) => { const value = e.target.value; set({ tax_id_type: value }); validateField("tax_id_type", value); }}
                           className="h-10 w-full pl-3 rounded-sm border border-slate-200 bg-slate-50/70 text-sm text-gray-900 shadow-sm transition-all hover:border-slate-300 hover:bg-white focus:bg-white focus:border-green-500 focus-visible:ring-4 focus:ring-green-500/10"
                         >
-                          <option disabled> Select Tax ID Type </option>
+                          <option value="" disabled> Select Tax ID Type </option>
                           <option value={"Pan Card"}> {/* Nepal */} Pan Card </option>
                           <option value={"GSTIN"}> {/* India */} GSTIN </option>
                           <option value={"ABN"}> {/* Australia */} ABN </option>
@@ -700,7 +708,7 @@ export const Register = () => {
                     {/* Tax ID */}
                     <div className="flex flex-col gap-2">
                       <Label htmlFor="tax_id" className="text-[13px] font-semibold text-slate-700">
-                        Tax ID <RequiredField />
+                        Tax ID Number<RequiredField />
                       </Label>
 
                       <div className="relative group">
@@ -713,33 +721,36 @@ export const Register = () => {
                       </div>
                     </div>
 
-                    {/* Address Line */}
+
+                    {/* Registration Country */}
                     <div className="flex flex-col gap-2">
                       <Label className="text-[13px] font-semibold text-slate-700">
-                        Registration Address<RequiredField />
+                        Registration Country <RequiredField />
                       </Label>
 
                       <div className="relative group">
-                        <Input id="reg_address" value={String(data.reg_address ?? "")} onChange={(e) => { const value = e.target.value; set({ reg_address: value }); validateField("reg_address", value); }} placeholder="Street address"
+                        <Input id="reg_country" value={String(data.reg_country ?? "")} onChange={(e) => { const value = e.target.value; set({ reg_country: value }); validateField("reg_country", value); }} placeholder="Nepal"
                           className="h-10 text-sm border-slate-200 bg-slate-100/20 rounded-sm text-gray-900 shadow-sm placeholder:text-gray-400! transition-all hover:border-slate-300 hover:bg-white focus:bg-white focus:border-green-500! focus-visible:ring-4! focus:ring-green-500/10!"
                         />
-                        {fieldErrors.reg_address && ( <p className="text-red-500 text-xs"> {fieldErrors.reg_address} </p>)}
+                        {fieldErrors.reg_country && ( <p className="text-red-500 text-xs"> {fieldErrors.reg_country} </p>)}
                       </div>
                     </div>
 
-                    {/* Registration City */}
+                    
+                    {/* Registration District */}
                     <div className="flex flex-col gap-2">
                       <Label className="text-[13px] font-semibold text-slate-700">
-                        Registration City <RequiredField />
+                        Registration District <RequiredField />
                       </Label>
 
                       <div className="relative group">
-                        <Input id="reg_city" value={String(data.reg_city ?? "")} onChange={(e) => { const value = e.target.value; set({ reg_city: value }); validateField("reg_city", value); }} placeholder="Kathmandu"
+                        <Input id="reg_district" value={String(data.reg_district ?? "")} onChange={(e) => { const value = e.target.value; set({ reg_district: value }); validateField("reg_district", value); }} placeholder="Kathmandu"
                           className="h-10 text-sm border-slate-200 bg-slate-100/20 rounded-sm text-gray-900 shadow-sm placeholder:text-gray-400! transition-all hover:border-slate-300 hover:bg-white focus:bg-white focus:border-green-500! focus-visible:ring-4! focus:ring-green-500/10!"
                         />
-                        {fieldErrors.reg_city && ( <p className="text-red-500 text-xs"> {fieldErrors.reg_city} </p>)}
+                        {fieldErrors.reg_district && ( <p className="text-red-500 text-xs"> {fieldErrors.reg_district} </p>)}
                       </div>
                     </div>
+
 
                     {/* State / Province */}
                     <div className="flex flex-col gap-2">
@@ -755,19 +766,39 @@ export const Register = () => {
                       </div>
                     </div>
 
-                    {/* Registration District */}
+
+
+                    {/* Registration City */}
                     <div className="flex flex-col gap-2">
                       <Label className="text-[13px] font-semibold text-slate-700">
-                        Registration District <RequiredField />
+                        Registration City <RequiredField />
                       </Label>
 
                       <div className="relative group">
-                        <Input id="reg_district" value={String(data.reg_district ?? "")} onChange={(e) => { const value = e.target.value; set({ reg_district: value }); validateField("reg_district", value); }} placeholder="Kathmandu"
+                        <Input id="reg_city" value={String(data.reg_city ?? "")} onChange={(e) => { const value = e.target.value; set({ reg_city: value }); validateField("reg_city", value); }} placeholder="Kathmandu"
                           className="h-10 text-sm border-slate-200 bg-slate-100/20 rounded-sm text-gray-900 shadow-sm placeholder:text-gray-400! transition-all hover:border-slate-300 hover:bg-white focus:bg-white focus:border-green-500! focus-visible:ring-4! focus:ring-green-500/10!"
                         />
-                        {fieldErrors.reg_district && ( <p className="text-red-500 text-xs"> {fieldErrors.reg_district} </p>)}
+                        {fieldErrors.reg_city && ( <p className="text-red-500 text-xs"> {fieldErrors.reg_city} </p>)}
                       </div>
                     </div>
+
+
+
+                    {/* Address Line */}
+                    <div className="flex flex-col gap-2">
+                      <Label className="text-[13px] font-semibold text-slate-700">
+                        Registration Address<RequiredField />
+                      </Label>
+
+                      <div className="relative group">
+                        <Input id="reg_address" value={String(data.reg_address ?? "")} onChange={(e) => { const value = e.target.value; set({ reg_address: value }); validateField("reg_address", value); }} placeholder="Street address"
+                          className="h-10 text-sm border-slate-200 bg-slate-100/20 rounded-sm text-gray-900 shadow-sm placeholder:text-gray-400! transition-all hover:border-slate-300 hover:bg-white focus:bg-white focus:border-green-500! focus-visible:ring-4! focus:ring-green-500/10!"
+                        />
+                        {fieldErrors.reg_address && ( <p className="text-red-500 text-xs"> {fieldErrors.reg_address} </p>)}
+                      </div>
+                    </div>
+
+
 
                     {/* Registration Postal Code */}
                     <div className="flex flex-col gap-2">
@@ -804,7 +835,7 @@ export const Register = () => {
                       </div>
 
                       <div className="relative group">
-                        <DocumentUpload selectedFile={data.tax_id_type_document} onFileChange={(file) => { set({ tax_id_type_document: file }); validateField("tax_id_type_document", file);}}/>
+                        <DocumentUpload selectedFile={data.tax_id_type_document} onFileChange={(file) => { set({ tax_id_type_document: file }); validateField("tax_id_type_document", file);}} className="h-30 min-w-382"/>
                         {fieldErrors.tax_id_type_document && ( <p className="text-red-500 text-xs"> {fieldErrors.tax_id_type_document} </p> )}
                       </div>
                     </div>
@@ -924,9 +955,7 @@ export const Register = () => {
                         <select id="renewal_status" value={String(data.renewal_status ?? "")} onChange={(e) => { const value = e.target.value; set({ renewal_status: value }); validateField("renewal_status", value); }}
                           className="h-10 w-full pl-3 rounded-sm border border-slate-200 bg-slate-50/70 text-sm text-gray-900 shadow-sm transition-all hover:border-slate-300 hover:bg-white focus:bg-white focus:border-green-500 focus-visible:ring-4 focus:ring-green-500/10"
                         >
-                          <option value="" disabled>
-                            Select Renewal Status
-                          </option>
+                          <option value="" disabled> Select Renewal Status </option>
                           <option value="Pending">Pending</option>
                           <option value="Renewed">Renewed</option>
                           <option value="Expired">Expired</option>
@@ -939,7 +968,7 @@ export const Register = () => {
                     <div className="flex flex-col gap-2 sm:col-span-2">
                       <div className="flex items-center justify-between gap-2">
                         <Label htmlFor="certificate" className="text-[13px] font-semibold text-slate-700">
-                          Certificate <RequiredField />
+                          Upload License <RequiredField />
                         </Label>
                       </div>
 
@@ -1065,42 +1094,19 @@ export const Register = () => {
                  </div>
               </div>
              
-              <div className="grid grid-cols-2 gap-2 px-5 mt-2">
-                {/* Owner Photo */}
-                <div className="flex flex-col gap-2">
-                  <Label htmlFor="owner_photo" className="text-[13px] font-semibold text-slate-700">
-                    Owner Photo <RequiredField />
-                  </Label>
 
-                  <div className="relative group">
-                    <DocumentUpload
-                      selectedFile={data.owner_photo instanceof File ? data.owner_photo : null}
-                      onFileChange={(file) => { set({ owner_photo: file }); validateField("owner_photo", file); }}
-                    />
-                    {fieldErrors.owner_photo && ( <p className="text-red-500 text-xs"> {fieldErrors.owner_photo} </p> )}
-                  </div>
-                </div>
+              {/* Upload Document */}
+              <div className="flex flex-col gap-2 ml-4 mt-3 ">
+                <Label htmlFor="upload_document" className="text-[13px] font-semibold text-slate-700">
+                  Upload Document <RequiredField />
+                </Label>
 
-                {/* Upload Document */}
-                <div className="flex flex-col gap-2">
-                  <Label htmlFor="upload_document" className="text-[13px] font-semibold text-slate-700">
-                    Upload Document <RequiredField />
-                  </Label>
-
-                  <div className="relative group">
-                    <DocumentUpload
-                      selectedFile={data.owner_document instanceof File ? data.owner_document : null}
-                      onFileChange={(file) => { set({ owner_document: file }); validateField("owner_document", file); }}
-                    />
-                    {fieldErrors.owner_document && ( <p className="text-red-500 text-xs"> {fieldErrors.owner_document} </p> )}
-                  </div>
+                <div className="relative group">
+                  <DocumentUpload selectedFile={data.owner_document instanceof File ? data.owner_document : null} onFileChange={(file) => { set({ owner_document: file }); validateField("owner_document", file); }} className="h-30 max-w-382"/>
+                  {fieldErrors.owner_document && ( <p className="text-red-500 text-xs"> {fieldErrors.owner_document} </p> )}
                 </div>
               </div>
 
-
-              <button type="button" disabled={ totalShare >= 100} onClick={() => AddingOwners(data)} className="px-8 py-2 text-sm font-semibold text-white bg-linear-to-r from-emerald-500 to-emerald-700 hover:from-emerald-600 hover:to-emerald-800 flex ml-auto mt-5 disabled:opacity-40 disabled:cursor-not-allowed">
-                Save  
-              </button>
               
               {/* Owner's data */}
               <div className="flex flex-col gap-">
@@ -1220,25 +1226,13 @@ export const Register = () => {
                         License Upload <RequiredField />
                       </Label>
 
-                      <div className="relative group">
+                      <div className="relative group ">
                         {/* document image */}
-                        <DocumentUpload selectedFile={data.incharge_license} onFileChange={(file) => { set({ incharge_license: file }); validateField("incharge_license", file);}}/>
+                        <DocumentUpload selectedFile={data.incharge_license} onFileChange={(file) => { set({ incharge_license: file }); validateField("incharge_license", file);}} className="min-w-252 h-20"/>
                         {fieldErrors.incharge_license && ( <p className="text-red-500 text-xs"> {fieldErrors.incharge_license} </p>)}
                       </div>
                     </div>
 
-                    {/* Appointment Letter Upload */}
-                    <div className="flex flex-col gap-2">
-                      <Label htmlFor="appointment_letter_upload" className="text-[13px] font-semibold text-slate-700">
-                        Appointment Letter Upload <RequiredField />
-                      </Label>
-
-                      <div className="relative group">
-                        {/* document image */}
-                        <DocumentUpload selectedFile={data.appointment_letter_upload} onFileChange={(file) => { set({ appointment_letter_upload: file }); validateField("appointment_letter_upload", file);}}/>
-                        {fieldErrors.appointment_letter_upload && ( <p className="text-red-500 text-xs"> {fieldErrors.appointment_letter_upload} </p>)}
-                      </div>
-                    </div>
 
                     {/* Consent Confirmed */}
                     <div className="flex flex-col gap-2 sm:col-span-2">
@@ -1297,16 +1291,16 @@ export const Register = () => {
             <FormWizard ref={wizard} schema={schema} onComplete={(data) => setSubmittedData(data as Ionboarding)}
 
             nextButtonTemplate={(next) => (
-              <button type="button" onClick={() => validateAndContinue(next)} className="bg-gradient-to-r from-emerald-500 to-emerald-700 px-8 py-2 text-sm font-semibold text-white">
+              <button type="button" onClick={() => validateAndContinue(next)} className="bg-linear-to-r from-emerald-500 to-emerald-700 w-25 px-8 py-2 text-sm font-semibold text-white">
                 Next
               </button>
             )}
 
             finishButtonTemplate={(finish) => (
-              <button type="button" onClick={() => validateAndContinue(finish)} className="bg-gradient-to-r from-emerald-500 to-emerald-700 px-6 py-2 text-sm font-semibold text-white">
+              <button type="button" onClick={() => validateAndContinue(finish)} className="bg-linear-to-r from-emerald-500 to-emerald-700 w-25 px-8 py-2 text-sm font-semibold text-white">
                 Finish
               </button>
-            )}
+            )}d
             classNames={{
               root: "flex z-10 relative bottom-45 h-250 sm:h-250 lg:h-200 flex-col w-full mx-auto max-w-400 overflow-hidden bg-white shadow-xl",
               stepList: "wizard-step-list flex w-full items-center justify-between gap-3 px-5 py-5 sm:px-3",
@@ -1315,7 +1309,7 @@ export const Register = () => {
               stepIcon: "hidden",
               content: "w-full min-w-0 border-0 bg-white",
               footer: "mt-auto flex w-full shrink-0 items-center justify-end gap-3 px-5 pb-5 sm:px-5",
-              backButton: "inline-flex bg-zinc-500 px-8 py-2 text-sm font-semibold text-white shadow-md",
+              backButton: "inline-flex w-25 bg-zinc-500 px-8 py-2 text-sm font-semibold text-white shadow-md",
               nextButton: "inline-flex bg-gradient-to-r from-emerald-500 to-emerald-700 px-8 py-2 text-sm font-semibold text-white",
               finishButton: "inline-flex bg-gradient-to-r from-emerald-500 to-emerald-700 px-6 py-2 text-sm font-semibold text-white",
             }}
