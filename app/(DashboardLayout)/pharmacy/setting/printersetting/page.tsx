@@ -9,9 +9,7 @@ const PrinterSettings = () => {
 
     return (
         <>
-            <h1 className="text-lg font-bold">
-                Settings
-            </h1>
+            <h1 className="text-lg font-bold"> Settings </h1>
 
             <div className="my-3 w-full border-t border-gray-300" />
 
@@ -38,8 +36,9 @@ const PrinterSettings = () => {
 
                             <select className="h-10 w-60 rounded-md border border-gray-200 bg-white px-3 text-sm text-gray-500 outline-none focus:border-green-500">
                                 <option value="">Select</option>
-                                <option value="Printer 1">Printer 1</option>
-                                <option value="Printer 2">Printer 2</option>
+                                <option value="HPLaserPro">HP LaserJet Pro</option>
+                                <option value="Epson">Epson L3150</option>
+                                <option value="BrotherHL">Brother HL-L2350DW</option>
                             </select>
                         </div>
 
@@ -51,8 +50,9 @@ const PrinterSettings = () => {
 
                             <select className="h-10 w-60 rounded-md border border-gray-200 bg-white px-3 text-sm text-gray-500 outline-none focus:border-green-500">
                                 <option value="">Select</option>
-                                <option value="Printer 1">Printer 1</option>
-                                <option value="Printer 2">Printer 2</option>
+                                <option value="Zebra">Zebra ZD220</option>
+                                <option value="DymoLabelWriter">Dymo LabelWriter 450</option>
+                                <option value="BrotherQL">Brother QL-800</option>
                             </select>
                         </div>
 
@@ -64,8 +64,7 @@ const PrinterSettings = () => {
                             <select className="h-10 w-60 rounded-md border border-gray-200 bg-white px-3 text-sm text-gray-500 outline-none focus:border-green-500">
                                 <option value="A4">A4</option>
                                 <option value="A5">A5</option>
-                                <option value="Letter">Letter</option>
-                                <option value="Legal">Legal</option>
+                                <option value="Thermal">Thermal 4X6</option>
                             </select>
                         </div>
 

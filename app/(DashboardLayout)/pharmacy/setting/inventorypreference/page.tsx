@@ -12,9 +12,7 @@ const InventoryPreference = () => {
 
     return (
         <>
-            <h1 className="font-bold text-lg text-gray-600">
-                Settings
-            </h1>
+            <h1 className="font-bold text-lg"> Settings </h1>
 
             <div className="my-3 w-full border-t border-gray-300" />
 

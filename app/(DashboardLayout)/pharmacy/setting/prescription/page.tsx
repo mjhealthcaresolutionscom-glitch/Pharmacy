@@ -10,9 +10,7 @@ const Prescription = () => {
 
     return (
         <>
-            <h1 className="font-bold text-lg">
-                Settings
-            </h1>
+            <h1 className="font-bold text-lg"> Settings </h1>
 
             <div className="my-3 w-full border-t border-gray-300" />
 
